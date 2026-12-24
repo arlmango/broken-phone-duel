@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Испорченный телефон — прототип для Oki</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#12102a;color:#fff;font:16px/1.45 system-ui,sans-serif;padding:16px}
+main{width:100%;max-width:390px;background:#1e1a42;border-radius:28px;padding:24px;text-align:center;overflow-wrap:anywhere}
+small{color:#a9a4d6}
+h1{font-size:22px;margin:8px 0}
+#rival{background:#ffcf4a;color:#201800;border-radius:14px;padding:12px;font-weight:700;margin:12px 0}
+#phrase{font-size:28px;font-weight:700;margin:24px 0}
+span.ok{color:#5ee6a0}span.bad{color:#ff7a8a;text-decoration:underline}
+button,a.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;margin-top:10px;font:700 16px system-ui,sans-serif;background:#7c5cff;color:#fff;cursor:pointer;text-decoration:none}
+button.ghost,a.ghost{background:#322c66}
+button:disabled{opacity:.5}
+button.ok:disabled{background:#1f7a50;opacity:1}button.bad:disabled{background:#9c3345;opacity:1}
+#score{font-size:48px;font-weight:800;margin:8px 0}
+input{width:100%;border:0;border-radius:12px;padding:13px;margin-top:10px;font:inherit}
+[hidden]{display:none!important}
+#board{text-align:left;padding-left:24px}#board li{padding:6px 0;border-bottom:1px solid #322c66}#board li.me{color:#ffcf4a;font-weight:700}
+#question{font-size:22px;font-weight:700;margin:24px 0}
+.heard{font-size:26px;line-height:1.25;font-weight:800;color:#ffcf4a;margin:8px 0 20px}
+#cards{display:flex;gap:8px;margin:16px 0}
+.card{flex:1;min-width:0;background:#2a2458;border-radius:14px;padding:12px;overflow-wrap:break-word}
+.card .heard{margin:6px 0 0}
+#cards.two .heard{font-size:17px}
+#verdict{font-size:20px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<small>Прототип · оценка примерная</small>
+<h1>Испорченный телефон</h1>
+<div id="rival" hidden></div>
+<p id="round"></p>
+<section id="guess" hidden>
+<div>Телефон услышал:</div>
+<div id="guessheard" class="heard"></div>
+<b>Что это было на самом деле?</b>
+<div id="guessopts"></div>
+<button id="guessnext" hidden>Дальше</button>
+</section>
+<section id="quiz" hidden><div id="question"></div><div id="options"></div></section>
+<section id="voice" hidden>
+<div id="phrase"></div>
+<button id="rec">🎙 Сказать фразу</button>
+<button id="skip" class="ghost" hidden>Пропустить голосовой раунд</button>
+<button id="next" class="ghost">Другая фраза</button>
+</section>
+<section id="result" hidden>
+<p id="verdict"></p>
+<b id="cardstitle" hidden>Телефон услышал:</b>
+<div id="cards"></div>
+<p id="original"></p>
+<div id="score"></div>
+<p id="detail"></p>
+<div id="boardbox" hidden><b>Рейтинг компании</b><ol id="board"></ol></div>
+<input id="name" maxlength="20" placeholder="Твоё имя" aria-label="Твоё имя">
+<button id="share"></button>
+<button id="harder" class="ghost"></button>
+<button id="again" class="ghost">Сказать ещё раз</button>
+<a class="btn ghost" target="_blank" rel="noopener" href="https://apps.apple.com/us/app/oki-language-learning/id6748310130">Тренироваться в Oki</a>
+</section>
+<p id="status" aria-live="polite"></p>
+</main>
+<script>
+// от простой к сложной: первая строка — оригинал, остальные — ложные варианты для угадывания
+const PHRASES=[
+ ["A yellow lorry follows a red lorry","A yellow lolly follows a red lorry","A yellow lorry follows a red trolley","A yellow lorry borrows a red lolly"],
+ ["The cook took a good look at the cookbook","The crook took a good look at the cookbook","The cook took a good hook from the cookbook","The cook took a good book to the cook"],
+ ["The cheap sheep slept on the big ship","The big sheep slept on the cheap ship","The cheap sheep slipped on the big ship","The cheap ship slipped past the big sheep"],
+ ["The vet wore a very warm vest in the west","The vet wore a very worn vest in the west","The wet vet wore a warm vest in the west","The vet saw a very warm nest in the west"],
+ ["Fresh fried fish is better than fried fresh meat","Fresh dried fish is better than fried fresh meat","Fresh fried fish is better than dried fresh meat","Fresh fried fish is bitter with fried fresh meat"],
+ ["Betty bought some bitter butter for a better batter","Betty bought some better butter for a bitter batter","Betty brought some bitter butter for a better butter","Betty bought a bit of butter for a better batter"],
+ ["The thirsty thief thought the thick thread was thin","The thirsty chief thought the thick thread was thin","The thirsty thief thought the thick bread was thin","The thirty thieves thought the thick thread was thin"],
+ ["Clean clams are crammed in clean cream cans","Green clams are crammed in clean cream cans","Clean clams are crammed in green cream cans","Clean lambs are crammed in clean cream cans"],
+ ["She surely should show Sue some shiny silk shoes","She surely should sell Sue some shiny silk shoes","She surely should show Sue some tiny silk shoes","She surely should show Sue some shiny silk shirts"],
+ ["The great Greek grape growers grow great Greek grapes","The great Greek grape growers grow great green grapes","The great green grape growers grow great Greek grapes","The great Greek grape growers grew great grey grapes"]
+];
+// вопрос зависит от номера фразы, поэтому у обоих игроков он одинаковый; правильный ответ — первый
+const QUIZ=[
+ ["Слова: «reluctant» значит…",["неохотный","надёжный","редкий"]],
+ ["Грамматика: She ___ here since 2020.",["has lived","lives","is living"]],
+ ["Слова: «to postpone» значит…",["отложить","отменить","предложить"]],
+ ["Грамматика: If I ___ you, I would go.",["were","am","will be"]],
+ ["Слова: «generous» значит…",["щедрый","гениальный","общий"]],
+ ["Грамматика: I enjoy ___ books.",["reading","to read","read"]],
+ ["Слова: «to borrow» значит…",["взять взаймы","дать взаймы","похоронить"]],
+ ["Грамматика: He is ___ than me.",["taller","more tall","tallest"]],
+ ["Слова: «eventually» значит…",["в итоге","возможно","событийно"]],
+ ["Грамматика: By Friday I ___ it.",["will have finished","finish","have finish"]]
+];
+const HEARD_MAX=120;
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+
+// всё, что пришло в ссылке, проверяем: p — фраза, s — балл, v — был ли голос, h — услышанное, n — имя, r — рейтинг
+const q=new URLSearchParams(location.hash.slice(1));
+const int=(key,max)=>{const v=q.get(key)||"";return /^\d{1,3}$/.test(v)&&Number(v)<=max?Number(v):null};
+const rivalScore=int("s",100), rivalPhrase=int("p",PHRASES.length-1);
+const hasRival=rivalScore!==null&&rivalPhrase!==null;
+const rivalFull=q.get("v")!=="0";
+const rivalName=(q.get("n")||"").trim().slice(0,20)||"Друг";
+const rivalHeard=hasRival&&rivalFull?(q.get("h")||"").trim().slice(0,HEARD_MAX):"";
+
+let idx=hasRival?rivalPhrase:0;
+let duel=hasRival; // false, когда игрок ушёл с фразы соперника на другую
+let score=0, right=false, voice=null, heard="", guessed=null; // voice=null: голосовой раунд пропущен
+
+// запись рейтинга: [имя, балл, 1 — полный балл / 0 — без голоса]
+function readBoard(){
+  let list=[];
+  try{const raw=JSON.parse(q.get("r"));if(Array.isArray(raw))list=raw}catch(e){}
+  list=list.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].trim()&&Number.isInteger(x[1])&&x[1]>=0&&x[1]<=100)
+    .slice(0,10).map(x=>({name:x[0].trim().slice(0,20),score:x[1],full:x[2]!==0,me:false}));
+  return list.length?list:[{name:rivalName,score:rivalScore,full:rivalFull,me:false}];
+}
+const friends=hasRival?readBoard():[];
+// сначала полные баллы, неполные всегда ниже и с ними не сравниваются
+const byRank=(a,b)=>b.full-a.full||b.score-a.score;
+// один человек (по имени) остаётся в таблице один раз, с лучшим результатом
+function board(mine){
+  const me={name:mine,score,full:voice!==null,me:true};
+  const rows=duel?friends.map(x=>({...x})):[];
+  const at=rows.findIndex(x=>x.name.toLowerCase()===mine.toLowerCase());
+  if(at<0)rows.push(me);
+  else rows[at]={...[rows[at],me].sort(byRank)[0],me:true};
+  rows.sort(byRank);
+  const top=rows.slice(0,10);
+  // своя строка не должна выпасть из десятки
+  if(!top.some(x=>x.me))top[9]=rows.find(x=>x.me);
+  return top;
+}
+function drawBoard(){
+  const rows=board($("name").value.trim()||"Ты");
+  $("boardbox").hidden=rows.length<2;
+  $("board").replaceChildren(...rows.map(x=>el("li",x.name+" — "+x.score+"%"+(x.full?"":" (без голоса)"),x.me?"me":"")));
+}
+
+const words=s=>s.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);
+const original=()=>PHRASES[idx][0];
+const needGuess=()=>duel&&rivalHeard!=="";
+
+function screen(id,round){
+  ["guess","quiz","voice","result"].forEach(x=>$(x).hidden=x!==id);
+  const total=needGuess()?3:2;
+  $("round").textContent=round?"Раунд "+(total-2+round)+" из "+total:id==="guess"?"Раунд 1 из 3":"Итог";
+  $("status").textContent="";
+}
+function start(){
+  score=0;right=false;voice=null;heard="";guessed=null;
+  $("rival").hidden=!duel;
+  needGuess()?guess():ask();
+}
+function guess(){
+  screen("guess");
+  $("guessheard").textContent="«"+rivalHeard+"»";
+  $("guessnext").hidden=true;
+  // правильный ответ на разных местах
+  const buttons=[0,1,2,3].map(i=>(i+idx*3+1)%4).map(i=>{
+    const e=el("button",PHRASES[idx][i],"ghost");
+    e.onclick=()=>{
+      guessed=i===0;
+      buttons.forEach(b=>{b.disabled=true;if(b.textContent===original())b.classList.add("ok")});
+      if(!guessed)e.classList.add("bad");
+      $("status").textContent=guessed?"Угадано!":"Не угадано. Правильный вариант отмечен зелёным.";
+      $("guessnext").hidden=false;
+    };
+    return e;
+  });
+  $("guessopts").replaceChildren(...buttons);
+}
+$("guessnext").onclick=ask;
+function ask(){
+  screen("quiz",1);
+  const [text,opts]=QUIZ[idx];
+  $("question").textContent=text;
+  $("options").replaceChildren(...[0,1,2].map(i=>(i+idx+1)%3).map(i=>{
+    const e=el("button",opts[i],"ghost");e.onclick=()=>{right=i===0;say()};return e}));
+}
+function say(){
+  screen("voice",2);
+  $("phrase").textContent=original();
+  $("next").hidden=duel;
+  $("rec").disabled=!SR;$("skip").hidden=!!SR;
+  if(!SR)$("status").textContent="Этот браузер не распознаёт речь. Открой в Chrome или Safari либо пропусти раунд.";
+}
+// какие слова фразы распознаны, по порядку (наибольшая общая подпоследовательность)
+function matched(target,said){
+  const t=Array.from({length:target.length+1},()=>Array(said.length+1).fill(0));
+  for(let i=target.length-1;i>=0;i--)for(let j=said.length-1;j>=0;j--)
+    t[i][j]=target[i]===said[j]?t[i+1][j+1]+1:Math.max(t[i+1][j],t[i][j+1]);
+  const hit=Array(target.length).fill(false);
+  for(let i=0,j=0;i<target.length&&j<said.length;){
+    if(target[i]===said[j]){hit[i]=true;i++;j++}
+    else if(t[i+1][j]>=t[i][j+1])i++;else j++;
+  }
+  return hit;
+}
+// пробелы не считаем: «cook book» и «cookbook» звучат одинаково
+const isPerfect=text=>words(text).join("")===words(original()).join("");
+function grade(text,confidence){
+  heard=text.trim().slice(0,HEARD_MAX);
+  const hit=matched(words(original()),words(text));
+  const share=hit.filter(Boolean).length/hit.length;
+  // некоторые браузеры не отдают confidence (0): тогда считаем только слова
+  voice=isPerfect(text)?100:Math.round(100*share*(confidence>0?0.6+0.4*confidence:1));
+  finish();
+}
+function finish(){
+  const full=voice!==null;
+  // вопрос и голос дают по половине балла, угадывание в балл не входит: у игрока А его не было
+  score=Math.round(((right?100:0)+(voice||0))/2);
+  const perfect=full&&isPerfect(heard);
+  screen("result");
+  const card=(title,text)=>{const e=el("div","","card");e.append(el("small",title),el("div",text,"heard"));return e};
+  const cards=[card(duel?"Ты":"Телефон услышал:",full?"«"+heard+"»":"голос пропущен")];
+  if(duel)cards.unshift(card(rivalName,rivalHeard?"«"+rivalHeard+"»":rivalFull?"нет данных":"голос пропущен"));
+  $("cardstitle").hidden=!duel;
+  $("cards").replaceChildren(...cards);$("cards").className=duel?"two":"";
+
+  const hit=!full?[]:perfect?words(original()).map(()=>true):matched(words(original()),words(heard));
+  $("original").replaceChildren("Оригинал: ",...original().split(" ").flatMap((w,i)=>[el("span",w,!full?"":hit[i]?"ok":"bad")," "]));
+
+  let verdict=perfect?"Телефон понял тебя идеально":full?"":"Голосовой раунд пропущен";
+  if(duel)verdict=!full||!rivalFull?"Голосовой раунд пропущен, поэтому победителя нет: неполный балл с полным не сравниваем.":
+    (score>rivalScore?"🏆 Победа! "+score+" против "+rivalScore:score<rivalScore?"Победа за соперником ("+rivalName+"): "+rivalScore+" против "+score:"Ничья: "+score+" на "+rivalScore)
+    +(perfect?". Телефон понял тебя идеально":"");
+  $("verdict").textContent=verdict;
+  $("score").textContent=score+"%";
+  $("detail").textContent=(guessed===null?"":"Угадывание: "+(guessed?"верно":"мимо")+" (в балл не входит) · ")
+    +"Вопрос: "+(right?"верно":"неверно")+" · Голос: "+(full?voice+"%":"пропущен, балл неполный");
+  $("share").textContent=full?"Отправь другу, пусть угадает":"⚔️ Вызвать друга";
+  const last=idx===PHRASES.length-1;
+  $("harder").textContent=last?"Начать с первой фразы":perfect?"Фраза сложнее →":"Другая фраза";
+  if(perfect&&last)$("status").textContent="Это была самая сложная фраза.";
+  $("again").hidden=!full;
+  drawBoard();
+}
+$("name").oninput=drawBoard;
+// voice и heard не сбрасываем: неудачная повторная попытка не стирает прошлый результат
+$("skip").onclick=finish;
+$("again").onclick=say;
+$("next").onclick=$("harder").onclick=()=>{idx=(idx+1)%PHRASES.length;duel=false;start()};
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const ERRORS={"not-allowed":"Нет доступа к микрофону. Разреши его в настройках браузера или пропусти раунд.",
+  "service-not-allowed":"Распознавание речи здесь запрещено. Открой ссылку в Safari или Chrome либо пропусти раунд.",
+  "no-speech":"Ничего не слышно. Попробуй ещё раз."};
+$("rec").onclick=()=>{
+  let done=false, timer=0, r;
+  // любой исход записи обрабатываем один раз; после неудачи раунд можно пропустить
+  const end=(message,result)=>{
+    if(done)return;
+    done=true;clearTimeout(timer);
+    $("rec").disabled=$("next").disabled=false;
+    if(result)return grade(result.transcript,result.confidence);
+    $("status").textContent=message;$("skip").hidden=false;
+  };
+  $("rec").disabled=$("next").disabled=true;$("skip").hidden=true;$("status").textContent="Слушаю…";
+  try{
+    r=new SR();r.lang="en-US";r.interimResults=false;
+    r.onresult=e=>{const a=e.results[0][0];a.transcript.trim()?end("",a):end(ERRORS["no-speech"])};
+    r.onerror=e=>end(ERRORS[e.error]||"Не получилось распознать ("+e.error+"). Попробуй ещё раз.");
+    r.onend=()=>end(ERRORS["no-speech"]);
+    r.start();
+    // если браузер завис и не прислал ни результата, ни ошибки
+    timer=setTimeout(()=>{end("Телефон не ответил. Попробуй ещё раз.");try{r.abort()}catch(e){}},20000);
+  }catch(e){end("Не получилось включить распознавание. Попробуй ещё раз.")}
+};
+$("share").onclick=async()=>{
+  const name=$("name").value.trim()||"Друг", full=voice!==null;
+  const data={p:idx,s:score,v:full?1:0,n:name,r:JSON.stringify(board(name).map(x=>[x.name,x.score,x.full?1:0]))};
+  if(full)data.h=heard;
+  const url=location.href.split("#")[0]+"#"+new URLSearchParams(data);
+  const text=full?"Телефон услышал: «"+heard+"». Угадаешь, что это было на самом деле?":name+" вызывает тебя на дуэль по английскому!";
+  try{
+    if(navigator.share)await navigator.share({text,url});
+    else{await navigator.clipboard.writeText(text+" "+url);$("status").textContent="Ссылка скопирована."}
+  }catch(e){if(e.name!=="AbortError")$("status").textContent=url}
+};
+if(hasRival)$("rival").textContent=rivalName+" вызывает тебя. "+(rivalFull?"Побей "+rivalScore+"%":"Голосовой раунд у соперника пропущен");
+start();
+
+addEventListener("hashchange",()=>location.reload());
+</script>
+</body>
+</html>
