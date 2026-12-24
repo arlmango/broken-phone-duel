@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d5a52">
-<title>Испорченный телефон — прототип для Oki</title>
+<meta name="description" content="Say a tongue twister in English, Spanish, French or German and win the duel.">
+<meta property="og:title" content="My phone heard something else. Can you guess what I said?">
+<meta property="og:description" content="Tongue twister duels in 4 languages. Prototype.">
+<meta property="og:image" content="https://arlmango.github.io/broken-phone-duel/og.png">
+<meta property="og:url" content="https://arlmango.github.io/broken-phone-duel/">
+<meta name="twitter:card" content="summary_large_image">
+<title>Tongue Twister Duel: a prototype for Oki</title>
 <style>
 :root{--bg:#0d5a52;--deep:#083f39;--cream:#fff3d9;--ink:#14302c;--soft:#5a6b62;--red:#d13b17;--redd:#8f270c;--butter:#ffc63f;--butterd:#c48a10;--mint:#c5e6d8;--edge:#e2d0a6;--good:#1f7d4f;--bad:#b3261e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -34,6 +40,9 @@ section.in>:nth-child(2){animation-delay:.05s}section.in>:nth-child(3){animation
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 .panel{background:var(--cream);color:var(--ink);border-radius:26px;padding:20px 18px;margin-bottom:14px;box-shadow:0 10px 30px #03241f55;text-align:center}
 .lead{text-align:center;color:var(--mint);margin:14px auto 20px;max-width:310px}
+#rankbox{background:var(--butter)}#rank{font-size:58px;line-height:1;font-weight:900}#rankname{font-size:20px;font-weight:800}
+#ladder{display:flex;gap:6px;margin:14px 0 10px}#ladder span{flex:1;padding:7px 0;border-radius:10px;background:#14302c1f;font-weight:800;font-size:15px}#ladder .on{background:var(--ink);color:var(--butter)}
+#need{font-size:15px;font-weight:600}
 /* кнопки: литой пластик, при нажатии проваливаются */
 .btn{--c:var(--cream);--e:var(--edge);--t:var(--ink);display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:12px 16px;margin:0 0 16px;border:0;border-radius:18px;background:var(--c);color:var(--t);box-shadow:0 5px 0 var(--e);font-family:inherit;font-weight:800;font-size:18px;line-height:1.2;text-decoration:none;cursor:pointer;transition:transform .09s,box-shadow .09s,background .25s,color .25s}
 .btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 0 0 var(--e)}
@@ -72,12 +81,38 @@ section.in>:nth-child(2){animation-delay:.05s}section.in>:nth-child(3){animation
 .card{flex:1;min-width:0;background:#fff;border-radius:16px;padding:12px 10px}
 .card small{font-weight:700;color:var(--soft)}.card .heard{margin:4px 0 0}
 #cards.two .heard{font-size:17px}
-span.ok{color:var(--good);font-weight:700}span.bad{color:var(--bad);font-weight:700;text-decoration:underline}
 input{width:100%;border:2px solid var(--edge);border-radius:16px;padding:14px;margin-bottom:14px;font-family:inherit;font-weight:700;font-size:17px;color:var(--ink);background:#fff;text-align:center}
 #invite{background:var(--butter)}
+.word{background:none;border:0;padding:4px 0;margin:0;font:inherit;color:inherit;cursor:pointer;border-radius:6px}
+.word.ok{color:var(--good);font-weight:700}.word.bad{color:var(--bad);font-weight:700;text-decoration:underline}
+#sub{font-weight:700;margin-top:4px}
+#trans{color:var(--soft);font-size:16px}
+#live{text-align:center;font-size:21px;line-height:1.25;font-weight:800;color:var(--butter);min-height:1.3em;margin-bottom:12px;overflow-wrap:anywhere}
+.tip{background:var(--deep);border-radius:18px;padding:12px 16px;margin-bottom:16px;font-size:15px;color:var(--mint)}.tip b{color:var(--butter)}
+#demo{display:flex;justify-content:space-between;gap:12px;margin:-4px 0 18px}
+#demo span{flex:1;padding:9px 8px;border-radius:14px;text-align:center;font-weight:800;font-size:16px;color:var(--ink);background:var(--cream)}
+#demo span+span{background:var(--butter);transform:rotate(2deg)}
+#demo.go span{animation:pop2 .4s cubic-bezier(.2,1.6,.4,1) both}#demo.go span+span{animation-delay:.7s}
+@keyframes pop2{from{opacity:0;transform:scale(.6)}}
+/* выбор языка: у каждого свой уровень */
+.langs{display:flex;gap:8px;margin:0 0 18px}
+.langs .btn{--c:#0a4a43;--e:#052d29;--t:var(--cream);flex:1;min-width:0;flex-direction:column;gap:0;min-height:58px;padding:7px 2px;margin:0;font-size:14px;border-radius:15px}
+.langs b{font-size:19px;line-height:1.15;font-weight:900;color:var(--butter)}
+.langs .on{--c:var(--butter);--e:var(--butterd);--t:var(--ink)}.langs .on b{color:var(--ink)}
+/* поиск соперника и строка о нём во время игры */
+#versus{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+#versus>b{font-size:26px;font-weight:900;color:var(--red)}
+.side{flex:1;min-width:0;font-weight:800;font-size:19px;overflow-wrap:anywhere}.side small{display:block;font-weight:600;font-size:14px;color:var(--soft)}
+.face{width:84px;height:84px;margin:0 auto 10px;border-radius:26px;display:grid;place-items:center;font-size:38px;font-weight:900;background:var(--red);color:#fff;box-shadow:0 5px 0 var(--redd)}
+.side+b+.side .face{background:var(--butter);color:var(--ink);box-shadow:0 5px 0 var(--butterd)}
+.wait .side+b+.side .face{animation:seek .5s ease-in-out infinite alternate}
+@keyframes seek{to{transform:translateY(-9px) rotate(5deg)}}
+.tag{display:inline-block;padding:4px 10px;border-radius:10px;background:var(--edge);font-size:14px;font-weight:700}
+#foe{align-self:center;margin:-2px 0 12px;padding:7px 14px;border-radius:14px;background:var(--deep);color:var(--mint);font-size:15px;font-weight:700;text-align:center}
+#invite{margin-top:24px}
 /* уровни и рейтинг */
-.tier{font-weight:800;color:var(--mint);margin:6px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.tier{display:flex;gap:8px;align-items:baseline;font-weight:700;color:var(--mint);margin:6px 0 10px}.tier b{color:var(--butter);font-size:22px;font-weight:900}.tier span{margin-left:auto;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
 .lvl{flex-direction:column;gap:3px;min-height:76px;padding:8px 2px;margin:0;font-size:25px;font-weight:900}
 .lvl .st{display:flex;height:16px;color:var(--edge)}.lvl .st .ico{width:16px;height:16px}.lvl .st .got{color:var(--butterd)}
 .lvl.now{--c:var(--red);--e:var(--redd);--t:#fff}.lvl.now .st{color:#ffffff66}.lvl.now .st .got{color:var(--butter)}
@@ -98,6 +133,7 @@ ol li span{flex:1;min-width:0;overflow-wrap:anywhere}ol li.me{background:#fff}ol
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1.2 1.2 0 0 0 1.8 1l12-7.5a1.2 1.2 0 0 0 0-2l-12-7.5A1.2 1.2 0 0 0 7 4.5z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.8 1.8 4.2 13.2a.8.8 0 0 0 .6 1.3H10l-1.3 7a.6.6 0 0 0 1.1.5l9.8-11.6a.8.8 0 0 0-.6-1.3h-5l1-6.8a.6.6 0 0 0-1.2-.5z"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></symbol>
 <symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 3h12v2h4v3a5 5 0 0 1-5 5 6 6 0 0 1-3.5 2.8V18H17v3H7v-3h3.5v-2.2A6 6 0 0 1 7 13a5 5 0 0 1-5-5V5h4zm0 4.5H4.5A3 3 0 0 0 6 10.5zm12 3a3 3 0 0 0 1.5-3H18z"/></symbol>
 <symbol id="i-on" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8a5.5 5.5 0 0 1 0 8M18.5 5a9.5 9.5 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
@@ -110,7 +146,7 @@ ol li span{flex:1;min-width:0;overflow-wrap:anywhere}ol li.me{background:#fff}ol
 </svg>
 <main>
 <header id="bar">
-<button id="homebtn" class="round" aria-label="На главную"><svg class="ico"><use href="#i-home"/></svg></button>
+<button id="homebtn" class="round" aria-label="Home"><svg class="ico"><use href="#i-home"/></svg></button>
 <div id="title"></div>
 <button id="sound" class="round"><svg class="ico"><use href="#i-on"/></svg></button>
 </header>
@@ -122,104 +158,213 @@ ol li span{flex:1;min-width:0;overflow-wrap:anywhere}ol li.me{background:#fff}ol
 <circle id="knot" r="9" fill="#ffc63f" stroke="#fff3d9" stroke-width="3"/>
 <text id="lefty" x="49" y="114"></text><text id="righty" x="311" y="114"></text>
 </svg>
+<p id="foe" aria-live="polite" hidden></p>
 <section id="home" tabindex="-1" hidden>
-<h1>Испорченный <span>телефон</span></h1>
-<p class="lead">Скажи скороговорку на английском. Телефон всё перепутает, а друг пусть угадывает.</p>
-<div id="invite" class="panel" hidden><h2 id="invitetext"></h2><button id="accept" class="btn red big"><svg class="ico"><use href="#i-play"/></svg>Принять вызов</button></div>
-<button id="play" class="btn red big"><svg class="ico"><use href="#i-play"/></svg><span id="playtext"></span></button>
-<div class="row"><button id="tolevels" class="btn"><svg class="ico"><use href="#i-grid"/></svg>Уровни</button><button id="torating" class="btn butter"><svg class="ico"><use href="#i-cup"/></svg>Рейтинг</button></div>
+<div id="demo" aria-hidden="true"><span></span><span></span></div>
+<h1>Tongue Twister <span>Duel</span></h1>
+<p id="lead" class="lead">Pick a language, say the phrase, beat your rival.</p>
+<div id="invite" class="panel" hidden><h2 id="invitetext"></h2><button id="accept" class="btn red big"><svg class="ico"><use href="#i-play"/></svg>Accept the duel</button></div>
+<div id="homelangs" class="langs" role="group" aria-label="Language"></div>
+<button id="find" class="btn red big"><svg class="ico"><use href="#i-bolt"/></svg>Find an opponent</button>
+<button id="play" class="btn"><svg class="ico"><use href="#i-play"/></svg><span id="playtext"></span></button>
+<div class="row"><button id="tolevels" class="btn dark"><svg class="ico"><use href="#i-grid"/></svg>Levels</button><button id="torating" class="btn butter"><svg class="ico"><use href="#i-cup"/></svg>Rating</button></div>
+</section>
+<section id="match" tabindex="-1" hidden>
+<div class="panel"><div id="versus"><div class="side"><div class="face" id="myface"></div><span id="myname"></span><small id="mylevel"></small></div><b>VS</b><div class="side"><div class="face" id="foeface"></div><span id="foename"></span><small id="foelevel"></small></div></div><p id="matchinfo" class="tag"></p></div>
+<button id="fight" class="btn red big"><svg class="ico"><use href="#i-bolt"/></svg>Start the duel</button>
+<p class="note">This prototype has no server, so the opponent is played by the game. To face a real person, send a friend your link after a round.</p>
 </section>
 <section id="levels" tabindex="-1" hidden></section>
 <section id="rating" tabindex="-1" hidden>
-<div class="stats"><div><b id="sstars"></b>звёзды</div><div><b id="swins"></b>победы</div><div><b id="sloss"></b>поражения</div></div>
-<div class="panel"><h2>Ты и друзья</h2><ol id="total"></ol></div>
-<p class="note">Очки — сумма лучших баллов за уровни. Рейтинг хранится на этом телефоне: друзья попадают в него, когда ты открываешь их вызов.</p>
+<div id="ratelangs" class="langs" role="group" aria-label="Language"></div>
+<div id="rankbox" class="panel"><div id="rank"></div><div id="rankname"></div><div id="ladder"></div><p id="need"></p></div>
+<div class="stats"><div><b id="sstars"></b>stars</div><div><b id="swins"></b>wins</div><div><b id="sloss"></b>losses</div></div>
+<div class="panel"><h2>You and friends</h2><ol id="total"></ol></div>
+<p class="note">These levels are a game scale, not an exam. Points are your best scores added up, separately for each language. Ratings live on this phone: friends appear when you open their challenge.</p>
 </section>
 <section id="guess" tabindex="-1" hidden>
-<div class="panel"><b>Телефон услышал:</b><div id="guessheard" class="heard"></div><h2>Что это было на самом деле?</h2><div id="guessopts"></div></div>
-<button id="guessnext" class="btn butter" hidden>Дальше</button>
+<div class="panel"><b>The phone heard:</b><div id="guessheard" class="heard"></div><button id="listenheard" class="link">Hear how it came out</button><h2>What was it really?</h2><div id="guessopts"></div></div>
+<button id="guessnext" class="btn butter" hidden>Next</button>
 </section>
 <section id="quiz" tabindex="-1" hidden><div class="panel"><h2 id="question"></h2><div id="options"></div></div></section>
 <section id="voice" tabindex="-1" hidden>
-<div class="panel"><div id="phrase"></div><button id="listen" class="link">Послушать, как звучит</button></div>
+<div class="panel"><div id="phrase"></div><p id="trans"></p><button id="listen" class="link">Hear how it sounds</button></div>
 <button id="rec" class="btn red" aria-labelledby="reclabel"><svg class="ico"><use href="#i-mic"/></svg></button>
 <p id="reclabel"></p>
-<button id="skip" class="btn dark" hidden>Пропустить голосовой раунд</button>
+<p id="live" aria-hidden="true" hidden></p>
+<p id="tip" class="tip"></p>
+<button id="skip" class="btn dark" hidden>Skip the voice round</button>
 </section>
 <section id="result" tabindex="-1" hidden>
-<div class="panel"><p id="verdict"></p><div id="stars"></div><div id="score"></div><p id="detail"></p></div>
-<div class="panel"><b>Телефон услышал:</b><div id="cards"></div><p id="original"></p></div>
-<div id="boardbox" class="panel" hidden><b>Рейтинг этой фразы</b><ol id="board"></ol></div>
-<input id="name" maxlength="20" placeholder="Твоё имя" aria-label="Твоё имя" autocomplete="off">
+<div class="panel"><p id="verdict"></p><p id="sub"></p><div id="stars"></div><div id="score"></div><p id="detail"></p></div>
+<div class="panel"><b>The phone heard:</b><div id="cards"></div><p id="original"></p><p id="hint" class="link" style="text-decoration:none;font-size:14px;padding:6px 0 0;cursor:default">Tap a word to hear it</p></div>
+<div id="boardbox" class="panel" hidden><b>Ranking for this phrase</b><ol id="board"></ol></div>
+<input id="name" maxlength="20" placeholder="Your name" aria-label="Your name" autocomplete="off">
 <button id="share" class="btn red big"><svg class="ico"><use href="#i-send"/></svg><span id="sharetext"></span></button>
 <button id="harder" class="btn butter"></button>
-<div class="row"><button id="again" class="btn dark">Сказать ещё раз</button><button id="tolevels2" class="btn dark">Уровни</button></div>
-<a class="link" target="_blank" rel="noopener" href="https://apps.apple.com/us/app/oki-language-learning/id6748310130">Тренироваться в Oki</a>
+<div class="row"><button id="again" class="btn dark">Try again</button><button id="picture" class="btn dark">Picture</button></div>
+<button id="tolevels2" class="link">All levels</button>
+<a class="link" target="_blank" rel="noopener" href="https://apps.apple.com/us/app/oki-language-learning/id6748310130">Practise in Oki</a>
 </section>
 <p id="status" aria-live="polite"></p>
-<div id="foot">Прототип · оценка примерная</div>
+<div id="foot">Prototype · scores are approximate</div>
 </main>
 <script>
-// от простой к сложной: первая строка — оригинал, остальные — ложные варианты для угадывания
-const PHRASES=[
- ["A yellow lorry follows a red lorry","A yellow lolly follows a red lorry","A yellow lorry follows a red trolley","A yellow lorry borrows a red lolly"],
- ["The cook took a good look at the cookbook","The crook took a good look at the cookbook","The cook took a good hook from the cookbook","The cook took a good book to the cook"],
- ["The cheap sheep slept on the big ship","The big sheep slept on the cheap ship","The cheap sheep slipped on the big ship","The cheap ship slipped past the big sheep"],
- ["The vet wore a very warm vest in the west","The vet wore a very worn vest in the west","The wet vet wore a warm vest in the west","The vet saw a very warm nest in the west"],
- ["Fresh fried fish is better than fried fresh meat","Fresh dried fish is better than fried fresh meat","Fresh fried fish is better than dried fresh meat","Fresh fried fish is bitter with fried fresh meat"],
- ["Betty bought some bitter butter for a better batter","Betty bought some better butter for a bitter batter","Betty brought some bitter butter for a better butter","Betty bought a bit of butter for a better batter"],
- ["The thirsty thief thought the thick thread was thin","The thirsty chief thought the thick thread was thin","The thirsty thief thought the thick bread was thin","The thirty thieves thought the thick thread was thin"],
- ["Clean clams are crammed in clean cream cans","Green clams are crammed in clean cream cans","Clean clams are crammed in green cream cans","Clean lambs are crammed in clean cream cans"],
- ["She surely should show Sue some shiny silk shoes","She surely should sell Sue some shiny silk shoes","She surely should show Sue some tiny silk shoes","She surely should show Sue some shiny silk shirts"],
- ["The great Greek grape growers grow great Greek grapes","The great Greek grape growers grow great green grapes","The great green grape growers grow great Greek grapes","The great Greek grape growers grew great grey grapes"]
-];
-// вопрос зависит от номера фразы, поэтому у обоих игроков он одинаковый; правильный ответ — первый
-const QUIZ=[
- ["Слова: «reluctant» значит…",["неохотный","надёжный","редкий"]],
- ["Грамматика: She ___ here since 2020.",["has lived","lives","is living"]],
- ["Слова: «to postpone» значит…",["отложить","отменить","предложить"]],
- ["Грамматика: If I ___ you, I would go.",["were","am","will be"]],
- ["Слова: «generous» значит…",["щедрый","гениальный","общий"]],
- ["Грамматика: I enjoy ___ books.",["reading","to read","read"]],
- ["Слова: «to borrow» значит…",["взять взаймы","дать взаймы","похоронить"]],
- ["Грамматика: He is ___ than me.",["taller","more tall","tallest"]],
- ["Слова: «eventually» значит…",["в итоге","возможно","событийно"]],
- ["Грамматика: By Friday I ___ it.",["will have finished","finish","have finish"]]
-];
+// язык: tiers — номера фраз по ступеням A1–C1, demo — примеры для главной,
+// items — [[оригинал, 3 ложных варианта], перевод, звук, совет, [вопрос, верный ответ, 2 неверных]]
+// номер фразы лежит в ссылках и сохранениях, поэтому порядок items не меняем, а новые дописываем в конец
+const LANGS={
+en:{name:"English",code:"en-US",tiers:[[0,10,12,11,1,13],[2,3,15,17,14,16],[4,18,20,5,21,19],[25,7,26,6,24,22],[8,9,27,23,28,29]],demo:[["red lorry","red Larry"],["thick thread","sick bread"],["cheap sheep","cheap ship"]],items:[
+ [["A yellow lorry follows a red lorry","A yellow lolly follows a red lorry","A yellow lorry follows a red trolley","A yellow lorry borrows a red lolly"],"","r and l","For r the tongue touches nothing. For l its tip presses behind the top teeth.",["A “kitchen” is a place where you…","cook","sleep","park a car"]],
+ [["The cook took a good look at the cookbook","The crook took a good look at the cookbook","The cook took a good hook from the cookbook","The cook took a good book to the cook"],"","short oo","Cook, look, good, book: keep it short and don't push your lips out.",["She ___ coffee every day.","drinks","drink","drinking"]],
+ [["The cheap sheep slept on the big ship","The big sheep slept on the cheap ship","The cheap sheep slipped on the big ship","The cheap ship slipped past the big sheep"],"","ee and i","Sheep is long, with a smile. Ship is short and relaxed.",["“To borrow” means to…","take for a while","give away","buy new"]],
+ [["The vet wore a very warm vest in the west","The vet wore a very worn vest in the west","The wet vet wore a warm vest in the west","The vet saw a very warm nest in the west"],"","v and w","For v the top teeth touch the lip. For w the lips are round and the teeth stay out.",["He is ___ than me.","taller","more tall","tallest"]],
+ [["Fresh fried fish is better than fried fresh meat","Fresh dried fish is better than fried fresh meat","Fresh fried fish is better than dried fresh meat","Fresh fried fish is bitter with fried fresh meat"],"","fr and sh","No extra vowel between f and r: fresh, fried.",["“Generous” means…","happy to share","very clever","common"]],
+ [["Betty bought some bitter butter for a better batter","Betty bought some better butter for a bitter batter","Betty brought some bitter butter for a better butter","Betty bought a bit of butter for a better batter"],"","e, i, u, a","Only the vowel changes: better, bitter, butter, batter.",["She ___ here since 2020.","has lived","lives","is living"]],
+ [["The thirsty thief thought the thick thread was thin","The thirsty chief thought the thick thread was thin","The thirsty thief thought the thick bread was thin","The thirty thieves thought the thick thread was thin"],"","th","Put the tongue tip between your teeth and just breathe out. In “the”, add your voice.",["“Reluctant” means…","not willing","reliable","rare"]],
+ [["Clean clams are crammed in clean cream cans","Green clams are crammed in clean cream cans","Clean clams are crammed in green cream cans","Clean lambs are crammed in clean cream cans"],"","cl and cr","Watch which one it is: clean, but cream.",["By Friday I ___ it.","will have finished","finish","have finish"]],
+ [["She surely should show Sue some shiny silk shoes","She surely should sell Sue some shiny silk shoes","She surely should show Sue some tiny silk shoes","She surely should show Sue some shiny silk shirts"],"","s and sh","Smile for s. For sh pull the tongue back and push the lips forward.",["“Ubiquitous” means…","found everywhere","unclear","one of a kind"]],
+ [["The great Greek grape growers grow great Greek grapes","The great Greek grape growers grow great green grapes","The great green grape growers grow great Greek grapes","The great Greek grape growers grew great grey grapes"],"","gr","Say g and r together with no vowel between them: great, Greek, grape.",["Hardly ___ the door when the phone rang.","had I opened","I had opened","I opened"]],
+ [["A big black dog sat on my back","A big black dog sat on my bag","A big black duck sat on my back","A big black dog spat on my back"],"","voiced endings","Keep your voice on to the very end: big, not “bik”; dog, not “dok”.",["“Always” means…","every time","sometimes","never"]],
+ [["Ben went to bed in a red tent","Ben went to bed in a wet tent","Ben went to bed with a red pen","Dan went to bed in a red tent"],"","short e","Bed, red, tent: short, with the mouth just a little open.",["There ___ two cats in the room.","are","is","be"]],
+ [["The fat cat sat on a flat hat","The fat cat sat on a fat hat","The flat cat sat on a fat hat","The fat cat spat on a flat hat"],"","a as in cat","Open your mouth wide: fat, cat, sat, hat.",["“Cheap” means…","not expensive","fast","tasty"]],
+ [["Harry has a happy horse and a heavy hat","Harry has a happy house and a heavy hat","Harry has a heavy horse and a happy hat","Harry had a happy horse and a heavy hat"],"","h","Just a light breath, as if you were warming your hands.",["I ___ to London last year.","went","go","gone"]],
+ [["The nurse heard a bird in her purse","The nurse heard a word in her purse","The nurse hurt a bird with her purse","The nurse heard a bird in the church"],"","er, ir, ur","Nurse, bird, purse: the same sound every time, with relaxed lips.",["“Already” means…","before now","almost","not yet"]],
+ [["Long ago a king sang a strong song","Long ago a king sang a wrong song","Long ago a king sank a strong ship","Long ago the king sang along"],"","ng","Send the sound through your nose and don't add a hard g: king, song.",["I enjoy ___ books.","reading","to read","read"]],
+ [["Charles chose cheap cheese and cherry chips","Charles chose cheap chips and cherry cheese","Charles chose sheep cheese and cherry chips","Charles shows cheap cheese and cherry chips"],"","ch","Start with a small t: cheap, cheese, cherry.",["“To forget” means to…","not remember","excuse someone","receive"]],
+ [["The brown cow found a mouse in the house","The brown crow found a mouse in the house","The brown cow found a mouth in the house","The brown cow found a house for the mouse"],"","ow as in cow","Start with a wide “ah” and round your lips at the end: brown, cow, mouse.",["You ___ smoke here, it's forbidden.","mustn't","needn't","must"]],
+ [["Paul picked a purple pen for a perfect picture","Paul picked a purple pan for a perfect picture","Paul painted a purple pen for a perfect picture","Paul picked a purple pen for a perfect pitcher"],"","p with a puff","A short puff of air follows p: Paul, pen, picture.",["“To postpone” means to…","move to a later time","cancel for good","suggest"]],
+ [["My mother and father bought leather for my brother","My mother and father brought leather for my brother","My mother and brother bought leather for my father","My mother and father bought feathers for my brother"],"","voiced th","Tongue tip between your teeth, voice on: mother, leather, brother.",["If I ___ you, I would go.","were","am","will be"]],
+ [["George enjoys orange juice in a large jar","George enjoyed orange juice in a large jar","George enjoys orange jam in a large jar","George enjoys orange juice in a large car"],"","j and soft g","Say it as one sound: George, juice, large.",["“To avoid” means to…","stay away from","get","admit"]],
+ [["Lazy lizards lie on little yellow leaves","Crazy lizards lie on little yellow leaves","Lazy wizards lie on little yellow leaves","Lazy lizards lie on little yellow leads"],"","l","Touch the ridge behind your top teeth with the tongue tip.",["The house ___ in 1990.","was built","built","has built"]],
+ [["The strange streets stretched straight through the storm","The strong streets stretched straight through the storm","The strange streams stretched straight through the storm","The strange streets stretched straight to the store"],"","str","Three consonants in a row, no vowels between them: street, straight.",["“Eventually” means…","in the end","maybe","right now"]],
+ [["Rural rulers rarely rely on loyal lawyers","Royal rulers rarely rely on loyal lawyers","Rural rulers really rely on loyal lawyers","Rural rulers rarely rely on royal lawyers"],"","r and l together","Rural, rarely, rely: the tongue hangs free for r and touches for l.",["“To alleviate” means to…","make less severe","claim","raise"]],
+ [["We usually measure the pleasure of finding treasure","We usually measure the pressure of finding treasure","We casually measure the pleasure of finding treasure","We usually treasure the pleasure of finding leisure"],"","the s in measure","Usually, measure, treasure: a soft, voiced sh.",["I wish I ___ more time now.","had","have","will have"]],
+ [["The quick queen quietly quit the quiz","The quick queen quickly quit the quiz","The quiet queen quickly quit the quiz","The quick queen quietly quit the queue"],"","qu","Round your lips at once: k and w go together.",["“To figure out” means to…","understand","throw away","draw"]],
+ [["Smooth snakes slowly slide near sleeping snails","Small snakes slowly slide near sleeping snails","Smooth snakes slowly glide near sleeping snails","Smooth snakes slowly slide near sleeping whales"],"","sm, sn, sl","Keep s voiceless and clear: snake, slow, smooth.",["He suggested ___ a taxi.","taking","to take","take"]],
+ [["The wealthy author thoroughly thanked the other brothers","The healthy author thoroughly thanked the other brothers","The wealthy author hardly thanked the other brothers","The wealthy author thoroughly thanked the other mothers"],"","both th sounds","No voice in author and thanked. Voice on in the, other and brothers.",["If he had studied, he ___ a job now.","would have","will have","had"]],
+ [["Specific statistics sufficiently support scientific suspicions","Pacific statistics sufficiently support scientific suspicions","Specific statistics efficiently support scientific suspicions","Specific statistics sufficiently support specific suspicions"],"","stress in long words","spe-CI-fic, sta-TIS-tics, suf-FI-cient-ly, scien-TI-fic.",["“Meticulous” means…","very careful","silly","mysterious"]],
+ [["A particularly peculiar librarian regularly read rural literature","A particularly popular librarian regularly read rural literature","A particularly peculiar librarian rarely read rural literature","A particularly peculiar librarian regularly read plural literature"],"","stress in long words","par-TI-cu-lar-ly, pe-CU-liar, li-BRA-rian, RE-gu-lar-ly.",["Not only ___ late, but he also forgot the tickets.","was he","he was","he is"]]
+]},
+es:{name:"Spanish",code:"es-ES",tiers:[[0,1,2],[3,4,5],[6,7,8],[9,10,11],[12,13,14]],demo:[["perro","pero"],["jamón","jabón"],["montaña","mañana"]],items:[
+ [["El perro corre por el parque","El perro come por el parque","El gorro corre por el parque","El perro corre por el barco"],"The dog runs through the park","rr","Let the tongue tip vibrate: perro, not pero.",["“Perro” means…","dog","but","cat"]],
+ [["La casa blanca está cerca de la plaza","La cosa blanca está cerca de la plaza","La casa blanca está cerca de la playa","La taza blanca está cerca de la plaza"],"The white house is near the square","pure vowels","Spanish vowels stay short and never glide: ca-sa, blan-ca.",["Yo ___ estudiante.","soy","estoy","es"]],
+ [["Mi hijo come queso con jamón","Mi hijo come queso con jabón","Mi hijo quiere queso con jamón","Mi hija come queso con jamón"],"My son eats cheese with ham","j","Make j at the back of the throat: hijo, jamón. The h is silent.",["“Queso” means…","cheese","kiss","bread"]],
+ [["Pablo clavó un clavito en la tabla","Pablo clavó un clavito en la tapa","Pablo clavó un palito en la tabla","Pablo lavó un platito en la tabla"],"Pablo hammered a little nail into the board","cl and bl","Keep both consonants tight, with no vowel between them: clavo, tabla.",["Ayer ___ al cine con mi hermana.","fui","voy","iré"]],
+ [["El niño sueña con una montaña en España","El niño sueña con una mañana en España","El niño sube a una montaña en España","La niña sueña con una montaña en España"],"The boy dreams of a mountain in Spain","ñ","Like ny in canyon, but in one move.",["“Sueño” can mean…","dream","floor","salary"]],
+ [["El jefe viejo viaja con su hija","El jefe viejo baja con su hija","El jefe viejo trabaja con su hija","El jefe viejo viaja con su hijo"],"The old boss travels with his daughter","v and j","V sounds like a soft b: viejo, viaja.",["Estoy ___ un libro.","leyendo","leer","leído"]],
+ [["Rápido ruedan los carros cargados de ramas","Rápido ruedan los carros cargados de latas","Rápido ruedan los carros cargados de damas","Rápido ruedan los gatos cargados de ramas"],"Carts loaded with branches roll fast","r at the start","At the start of a word r is always rolled: rápido, ruedan, ramas.",["“Aprovechar” means to…","make good use of","approve","prove"]],
+ [["Pancha plancha camisas con poca paciencia","Pancha mancha camisas con poca paciencia","Pancha plancha camisas con poca experiencia","Pancha plancha cortinas con poca paciencia"],"Pancha irons shirts with little patience","p and ch","No puff of air after p: Pancha, poca, paciencia.",["Quiero que tú ___ conmigo.","vengas","vienes","venir"]],
+ [["Las ovejas negras llegan lejos por la lluvia","Las abejas negras llegan lejos por la lluvia","Las ovejas negras llegan lejos por la luna","Las orejas negras llegan lejos por la lluvia"],"The black sheep end up far away because of the rain","ll","Say it like y in yes: llegan, lluvia.",["“Desarrollar” means to…","develop","disappear","tidy up"]],
+ [["La bruja brava abre la puerta de bronce","La bruja blanca abre la puerta de bronce","La bruja brava abre la puerta del bosque","La burra brava abre la puerta de bronce"],"The fierce witch opens the bronze door","br","One light tap of r right after b: bruja, brava, abre.",["Si ___ dinero, viajaría más.","tuviera","tengo","tendré"]],
+ [["El triste trompetista tropezó con el trono","El triste trapecista tropezó con el trono","El tonto trompetista tropezó con el trono","El triste trompetista tropezó con el trueno"],"The sad trumpeter tripped over the throne","tr","Tap the r right after t, with no puff of air: triste, trono.",["“Sin embargo” means…","however","without delay","therefore"]],
+ [["Jorge y Gema exigen un viaje a Gijón","Jorge y Gema eligen un viaje a Gijón","Jorge y Emma exigen un viaje a Gijón","Jorge y Gema exigen un traje en Gijón"],"Jorge and Gema demand a trip to Gijón","g before e and i","The same throaty sound as j: Gema, exigen, Gijón.",["Me molesta que la gente ___ tarde.","llegue","llega","llegar"]],
+ [["La investigación desenmascaró a un prestigioso prestamista","La investigación desenmascaró a un prestigioso periodista","La investigación desenmascaró a un peligroso prestamista","La imaginación desenmascaró a un prestigioso prestamista"],"The investigation exposed a prestigious moneylender","long words","Give every syllable the same length: des-en-mas-ca-ró.",["“Escatimar” means to…","skimp","estimate","scare off"]],
+ [["El otorrinolaringólogo rara vez receta jarabes raros","El otorrinolaringólogo rara vez receta jarabes caros","El otorrinolaringólogo otra vez receta jarabes raros","El oftalmólogo rara vez receta jarabes raros"],"The ear, nose and throat doctor rarely prescribes strange syrups","r and rr","Otorrino and raros are rolled. Jarabe has one quick tap.",["De haberlo sabido, no ___ venido.","habría","había","he"]],
+ [["Aquellos ciudadanos exhaustos exhibían una extraña exquisitez","Aquellos ciudadanos exhaustos exigían una extraña exquisitez","Aquellos soldados exhaustos exhibían una extraña exquisitez","Aquellos ciudadanos exhaustos exhibían una extrema exquisitez"],"Those exhausted citizens displayed a strange refinement","x","Between vowels x is ks: exhausto. The h stays silent.",["“Soslayar” means to…","sidestep","underline","support"]]
+]},
+fr:{name:"French",code:"fr-FR",tiers:[[0,1,2],[3,4,5],[6,7,8],[9,10,11],[12,13,14]],demo:[["la rue","la roue"],["bon vin","bon vent"],["chasseur","chanteur"]],items:[
+ [["Le chat dort sur la chaise","Le chat dort sous la chaise","Le rat dort sur la chaise","Le chat dort dans la chambre"],"The cat sleeps on the chair","ch","Always like sh in shoe: chat, chaise.",["“Chien” means…","dog","cat","chair"]],
+ [["Tu bois du jus dans la rue","Tu vois du jus dans la rue","Tu bois du thé dans la rue","Tu bois du jus dans la roue"],"You drink juice in the street","u","Say ee, then round your lips without moving the tongue: tu, du, rue.",["Je ___ français.","suis","es","ai"]],
+ [["Mon oncle mange un bon melon","Mon oncle range un bon melon","Ton oncle mange un bon melon","Mon oncle mange un bon saumon"],"My uncle eats a good melon","on","Let the air out through the nose and don't close with an n: mon, bon, melon.",["“Fromage” means…","cheese","bread","strawberry"]],
+ [["Le boulanger vend du pain et du vin blanc","Le boulanger veut du pain et du vin blanc","Le boucher vend du pain et du vin blanc","Le boulanger vend du lin et du vin blanc"],"The baker sells bread and white wine","in and an","Pain and vin: lips spread. Blanc: mouth open.",["Hier, nous ___ au cinéma.","sommes allés","avons allé","allons"]],
+ [["Ma sœur a peur des fleurs bleues","Ma sœur a peur des heures bleues","Ta sœur a peur des fleurs bleues","Ma sœur apporte des fleurs bleues"],"My sister is afraid of blue flowers","eu and œu","Sœur, peur, fleur: an open “uh” with rounded lips.",["“Toujours” means…","always","today","never"]],
+ [["Le gros rat gris a rongé le riz","Le gros chat gris a rongé le riz","Le gros rat gris a mangé le riz","Le gros rat gris a rangé le riz"],"The fat grey rat gnawed the rice","r","Make it deep in the throat, like a soft gargle, with the tongue tip down.",["Elle est plus grande ___ moi.","que","de","comme"]],
+ [["Sacha cherche son chien chez ce charmant chasseur","Sacha cherche son chien chez ce charmant chanteur","Sacha cache son chien chez ce charmant chasseur","Sacha cherche son chat chez ce charmant chasseur"],"Sacha is looking for a dog at this charming hunter's place","s and ch","Sa-cha: teeth together first, then push the lips forward.",["“Se dépêcher” means to…","hurry","get undressed","argue"]],
+ [["Le jeune juge joue au jardin jeudi","Le jeune singe joue au jardin jeudi","Le jeune juge joue au jardin lundi","Le jeune juge jure au jardin jeudi"],"The young judge plays in the garden on Thursday","j","Like s in measure, with no d before it: jeune, juge, jeudi.",["C'est le livre ___ je t'ai parlé.","dont","que","qui"]],
+ [["La grenouille mouillée brille au soleil","La grenouille mouillée grille au soleil","La citrouille mouillée brille au soleil","La grenouille rouillée brille au soleil"],"The wet frog shines in the sun","ill","Usually like y in yes: grenouille, mouillée, brille.",["“Pourtant” means…","and yet","therefore","during"]],
+ [["Puis la pluie suit le bruit de la nuit","Puis la pluie fuit le bruit de la nuit","Puis la pluie suit le bruit de la rue","Puis la pluie suit le fruit de la nuit"],"Then the rain follows the noise of the night","ui","Start with the tight u and slide quickly to ee: pluie, nuit.",["Bien qu'il ___ tard, elle travaille.","soit","est","sera"]],
+ [["Un bon pain blanc vient d'un grand moulin","Un bon vin blanc vient d'un grand moulin","Un bon banc blanc vient d'un grand moulin","Un bon pain blanc vient d'un grand jardin"],"Good white bread comes from a big mill","nasal vowels","Un, bon, blanc, moulin: none of them ends with a real n.",["“Éviter” means to…","avoid","invite","empty"]],
+ [["Cette sorcière sourde surveille sa source secrète","Cette sorcière sombre surveille sa source secrète","Cette sorcière sourde surveille sa soupe secrète","Cette sorcière sourde surveille sa course secrète"],"This deaf witch watches over her secret spring","ou and u","Sourde has ou as in food. Surveille has the tight u.",["Si j'avais su, je ___ venu.","serais","serai","étais"]],
+ [["L'anesthésiste insiste sur cette statistique sinistre","L'anesthésiste hésite sur cette statistique sinistre","La spécialiste insiste sur cette statistique sinistre","L'anesthésiste insiste sur cette caractéristique sinistre"],"The anaesthetist insists on this grim statistic","even rhythm","Keep all syllables even and lean only on the last one: sta-tis-tique.",["“Néanmoins” means…","nevertheless","at least","no less"]],
+ [["Son chirurgien chauve cherche chaque jour ses chaussures","Son chirurgien chauve cherche chaque jour ses chaussettes","Son chirurgien chauve cherche chaque soir ses chaussures","Son chirurgien chauve cire chaque jour ses chaussures"],"His bald surgeon looks for his shoes every day","ch, j and s","Chirurgien packs sh and zh into one word: chi-rur-gien.",["Il est parti sans que je le ___.","sache","sais","savais"]],
+ [["L'heureuse horlogère heurte rarement l'horloge de l'hôtel","L'heureuse horlogère heurte vraiment l'horloge de l'hôtel","L'heureuse boulangère heurte rarement l'horloge de l'hôtel","L'heureuse horlogère heurte rarement l'horloge de l'hôpital"],"The happy watchmaker rarely bumps into the hotel clock","silent h","Never breathe on h: heureuse, horloge, hôtel.",["“Éphémère” means…","short-lived","feverish","famous"]]
+]},
+de:{name:"German",code:"de-DE",tiers:[[0,1,2],[3,4,5],[6,7,8],[9,10,11],[12,13,14]],demo:[["Schüssel","Schlüssel"],["Kühe","Küche"],["Fisch","Tisch"]],items:[
+ [["Der Fisch ist frisch auf dem Tisch","Der Tisch ist frisch auf dem Fisch","Das Fleisch ist frisch auf dem Tisch","Der Fisch ist frisch unter dem Tisch"],"The fish is fresh on the table","sch","Like sh, with lips pushed forward: Fisch, frisch, Tisch.",["“Tisch” means…","table","fish","chair"]],
+ [["Ich möchte jetzt ein leichtes Gericht","Ich möchte jetzt ein schlechtes Gericht","Ich möchte jetzt ein leichtes Gedicht","Ich koche jetzt ein leichtes Gericht"],"I would like a light meal now","soft ch","Whisper the h of huge: ich, möchte, Gericht.",["Ich ___ aus Spanien.","komme","kommst","kommt"]],
+ [["Meine Katze sitzt jetzt im Netz","Meine Katze schwitzt jetzt im Netz","Deine Katze sitzt jetzt im Netz","Meine Katze sitzt jetzt im Bett"],"My cat is sitting in the net now","z and tz","Always ts as in cats: Katze, jetzt, Netz.",["“Brot” means…","bread","brother","red"]],
+ [["Die Bäume träumen neben neuen Häusern","Die Bäume träumen neben teuren Häusern","Die Räume träumen neben neuen Häusern","Die Bäume träumen neben neuen Mäusen"],"The trees dream beside new houses","äu and eu","Both sound like oy in boy: Bäume, neu, Häuser.",["Gestern ___ ich ins Kino gegangen.","bin","habe","war"]],
+ [["Viele Bienen fliegen leise über die Wiese","Viele Fliegen fliegen leise über die Wiese","Viele Bienen liegen leise auf der Wiese","Viele Bienen fliegen weiter über die Wiese"],"Many bees fly quietly over the meadow","ie and ei","Ie is ee, ei is eye: Biene, but leise.",["“Vielleicht” means…","maybe","very light","always"]],
+ [["Süße Kühe grüßen müde Hühner","Süße Kühe küssen müde Hühner","Süße Kühe grüßen müde Hunde","Müde Kühe grüßen süße Hühner"],"Sweet cows greet tired hens","ü","Say ee and round your lips: Kühe, müde, Hühner.",["Das Buch liegt auf ___ Tisch.","dem","den","der"]],
+ [["Der Koch sucht auch nachts noch Kuchen","Der Koch sucht auch nachts noch Knochen","Der Koch sucht auch nachts doch Kuchen","Der Koch sucht auch mittags noch Kuchen"],"The cook looks for cake even at night","hard ch","After a, o and u, scrape at the back of the throat: Koch, nachts, Kuchen.",["“Obwohl” means…","although","because","whether"]],
+ [["Böse Vögel hören schöne Flöten","Böse Vögel stören schöne Flöten","Große Vögel hören schöne Flöten","Böse Vögel hören schöne Töne"],"Angry birds hear beautiful flutes","ö","Say ay and round your lips: böse, schön, Vögel.",["Ich weiß nicht, ob er heute ___.","kommt","kommen","komme"]],
+ [["Peter pfeift und pflückt frische Pflaumen","Peter greift und pflückt frische Pflaumen","Peter pfeift und drückt frische Pflaumen","Peter pfeift und pflückt frische Pflanzen"],"Peter whistles and picks fresh plums","pf","Close your lips for p and let it burst into f: Pflaume, pfeifen.",["“Sich erinnern” means to…","remember","get angry","hurry"]],
+ [["Zarte Ziegen ziehen zufrieden zum Zirkuszelt","Schwarze Ziegen ziehen zufrieden zum Zirkuszelt","Zarte Ziegen liegen zufrieden im Zirkuszelt","Zarte Ziegen ziehen zufrieden zum Zirkusplatz"],"Gentle goats walk happily to the circus tent","z at the start","Start with a crisp ts: Ziege, Zirkus, zum.",["Wenn ich Zeit ___, würde ich kommen.","hätte","habe","hatte"]],
+ [["Schnelle Schnecken schlafen schlecht im Schnee","Kleine Schnecken schlafen schlecht im Schnee","Schnelle Schnecken schlafen schlecht im See","Schnelle Schnecken schlafen lange im Schnee"],"Fast snails sleep badly in the snow","schn and schl","No vowel after sch: Schnee, schlafen.",["“Trotzdem” means…","nevertheless","therefore","instead"]],
+ [["Der Streit um die Straße störte den strengen Stadtrat","Der Streik auf der Straße störte den strengen Stadtrat","Der Streit um die Steine störte den strengen Stadtrat","Der Streit um die Straße störte den ganzen Stadtrat"],"The dispute about the street bothered the strict city council","st and str","At the start of a word st sounds like sht: Streit, Straße.",["Er tut so, als ___ er krank.","wäre","ist","war"]],
+ [["Streichholzschächtelchen stehen zwischen schmutzigen Schüsseln","Streichholzschächtelchen stecken zwischen schmutzigen Schüsseln","Streichholzschächtelchen stehen zwischen schmutzigen Schlüsseln","Streichholzschächtelchen stehen zwischen schönen Schüsseln"],"Little matchboxes stand between dirty bowls","ch and sch","Take it slowly first: Streich-holz-schäch-tel-chen.",["“Unabdingbar” means…","essential","unbelievable","unlimited"]],
+ [["Der Architekt achtet auf auffällig abgerundete Aufgänge","Der Architekt achtet auf auffällig abgenutzte Aufgänge","Der Architekt achtet auf zufällig abgerundete Aufgänge","Der Architekt achtet auf auffällig abgerundete Ausgänge"],"The architect pays attention to strikingly rounded stairways","clear starts","Make a tiny stop before each vowel: auf, auffällig, Aufgänge.",["Er behauptet, nichts ___ zu haben.","gesehen","sehen","sah"]],
+ [["Ehrgeizige Psychologen widersprechen widersprüchlichen Behauptungen","Ehrliche Psychologen widersprechen widersprüchlichen Behauptungen","Ehrgeizige Soziologen widersprechen widersprüchlichen Behauptungen","Ehrgeizige Psychologen widersprechen wissenschaftlichen Behauptungen"],"Ambitious psychologists contradict conflicting claims","word stress","wi-der-SPRE-chen, Be-HAUP-tun-gen: the prefix stays weak.",["“Beiläufig” means…","in passing","up to date","parallel"]]
+]},
+};
+const STEPS=[["A1","Beginner"],["A2","Elementary"],["B1","Intermediate"],["B2","Upper-Intermediate"],["C1","Advanced"]];
+// соперники для быстрых дуэлей: сервера нет, поэтому за них играет сама игра
+const BOTS=["Mia","Leo","Sofia","Noah","Yuki","Omar","Lena","Diego"];
 const HEARD_MAX=120;
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
 const icon=(name,cls="")=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg"),u=document.createElementNS("http://www.w3.org/2000/svg","use");s.setAttribute("class","ico "+cls);u.setAttribute("href","#i-"+name);s.append(u);return s};
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const LAST=PHRASES.length-1;
 
-// всё, что пришло в ссылке, проверяем: p — фраза, s — балл, v — был ли голос, h — услышанное, n — имя, r — рейтинг
+// всё, что пришло в ссылке, проверяем: l — язык, p — фраза, s — балл, v — был ли голос, h — услышанное, n — имя, r — рейтинг
 const q=new URLSearchParams(location.hash.slice(1));
 const int=(key,max)=>{const v=q.get(key)||"";return /^\d{1,3}$/.test(v)&&Number(v)<=max?Number(v):null};
-const rivalScore=int("s",100), rivalPhrase=int("p",LAST);
-const hasRival=rivalScore!==null&&rivalPhrase!==null;
-const rivalFull=q.get("v")!=="0";
-const rivalName=(q.get("n")||"").trim().slice(0,20)||"Друг";
-const rivalHeard=hasRival&&rivalFull?(q.get("h")||"").trim().slice(0,HEARD_MAX):"";
+const isLang=k=>typeof k==="string"&&Object.hasOwn(LANGS,k);
+// в старых ссылках языка нет, там английский
+const linkLang=q.has("l")?q.get("l"):"en", linkScore=int("s",100), linkPhrase=isLang(linkLang)?int("p",LANGS[linkLang].items.length-1):null;
+const invite=linkScore===null||linkPhrase===null?null:{lang:linkLang,phrase:linkPhrase,score:linkScore,full:q.get("v")!=="0",name:(q.get("n")||"").trim().slice(0,20)||"Friend",heard:""};
+if(invite&&invite.full)invite.heard=(q.get("h")||"").trim().slice(0,HEARD_MAX);
 
-// прогресс на этом телефоне: levels[i]=[балл,1 полный/0 без голоса], friends=[{name,levels}], duels[ссылка]=1|0|-1
+// прогресс на этом телефоне: langs[язык]={levels:{фраза:[балл,1 полный/0 без голоса]},last,wins,losses} (wins и losses — быстрые дуэли),
+// friends=[{name,langs:{язык:{фраза:балл}}}], duels["язык|ссылка"]=1|0|-1
 const KEY="broken-phone-v1", okScore=x=>Number.isInteger(x)&&x>=0&&x<=100;
 const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
-const store={name:"",sound:true,levels:{},friends:[],duels:{}};
+const store={name:"",sound:true,lang:"en",langs:{},friends:[],duels:{},day:"",streak:0};
+for(const k in LANGS)store.langs[k]={levels:{},last:null,wins:0,losses:0};
 try{
   const s=JSON.parse(localStorage.getItem(KEY))||{};
   if(typeof s.name==="string")store.name=s.name.slice(0,20);
   store.sound=s.sound!==false;
-  for(let i=0;i<=LAST;i++){const x=s.levels&&s.levels[i];if(Array.isArray(x)&&okScore(x[0]))store.levels[i]=[x[0],x[1]?1:0]}
-  if(Array.isArray(s.friends))store.friends=s.friends.filter(f=>f&&typeof f.name==="string"&&f.levels).slice(-30);
-  for(const [k,v] of Object.entries(s.duels||{}).slice(-50))if([1,0,-1].includes(v))store.duels[k]=v;
+  if(isLang(s.lang))store.lang=s.lang;
+  // раньше был только английский и прогресс лежал в корне
+  const saved=s.langs||{en:{levels:s.levels,last:s.last}};
+  for(const k in LANGS){
+    const from=saved[k]||{}, to=store.langs[k];
+    LANGS[k].items.forEach((_,i)=>{const x=from.levels&&from.levels[i];if(Array.isArray(x)&&okScore(x[0]))to.levels[i]=[x[0],x[1]?1:0]});
+    if(Number.isInteger(from.last)&&LANGS[k].items[from.last])to.last=from.last;
+    for(const n of ["wins","losses"])if(Number.isInteger(from[n])&&from[n]>0)to[n]=from[n];
+  }
+  if(/^\d{4}-\d\d-\d\d$/.test(s.day)&&Number.isInteger(s.streak)&&s.streak>0){store.day=s.day;store.streak=s.streak}
+  if(Array.isArray(s.friends))store.friends=s.friends.filter(f=>f&&typeof f.name==="string"&&(f.langs||f.levels)).slice(-30).map(f=>({name:f.name.slice(0,20),langs:f.langs||{en:f.levels}}));
+  for(const [k,v] of Object.entries(s.duels||{}).slice(-50))if([1,0,-1].includes(v))store.duels[/^\d/.test(k)?"en|"+k:k]=v;
 }catch(e){}
+let lang=store.lang;
+const L=()=>LANGS[lang], prog=()=>store.langs[lang];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const dayKey=back=>{const d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const streak=()=>store.day===dayKey(0)||store.day===dayKey(1)?store.streak:0;
 const starsFor=x=>!x||!x[1]?0:x[0]>=95?3:x[0]>=75?2:x[0]>=50?1:0;
-const isOpen=i=>i===0||!!store.levels[i-1]||!!store.levels[i];
-const nextLevel=()=>{for(let i=0;i<=LAST;i++)if(!store.levels[i])return i;return 0};
+const order=()=>L().tiers.flat();
+const allStars=()=>Object.values(prog().levels).reduce((a,x)=>a+starsFor(x),0);
+const tierOf=i=>L().tiers.findIndex(t=>t.includes(i));
+const label=i=>STEPS[tierOf(i)][0]+" · Level "+(L().tiers[tierOf(i)].indexOf(i)+1);
+// первая фраза каждой ступени открыта всегда: можно начать со своей
+const isOpen=i=>{const t=L().tiers[tierOf(i)],k=t.indexOf(i);return !k||!!prog().levels[t[k-1]]||!!prog().levels[i]};
+const following=i=>{const o=order();return o[(o.indexOf(i)+1)%o.length]};
+// следующая непройденная после последней сыгранной
+function nextLevel(){
+  const o=order();let i=prog().last===null?o[0]:prog().last;
+  for(let n=0;n<o.length;n++,i=following(i))if(!prog().levels[i])return i;
+  return o[0];
+}
+const tierStars=(t,k=lang)=>LANGS[k].tiers[t].reduce((a,i)=>a+starsFor(store.langs[k].levels[i]),0);
+// чтобы получить ступень, нужна половина её звёзд
+const tierNeed=t=>Math.ceil(L().tiers[t].length*1.5);
+// ступень игрока в языке: самая высокая, где набрана половина звёзд; начинаем с A1
+const rank=(k=lang)=>{for(let t=STEPS.length-1;t>0;t--)if(tierStars(t,k)>=LANGS[k].tiers[t].length*1.5)return t;return 0};
 
-let idx=0, duel=false; // duel: играем фразу соперника из ссылки
+let idx=0, duel=null; // duel: соперник из ссылки (invite) или найденный игрой (bot)
 let score=0, right=false, voice=null, heard="", guessed=null; // voice=null: голосовой раунд пропущен
 let visit=0; // номер показа экрана: отложенные действия старого экрана не срабатывают
 const later=(ms,f)=>{const v=visit;setTimeout(()=>{if(v===visit)f()},ms)};
@@ -241,8 +386,8 @@ function tone(freqs,step=.09,type="triangle",vol=.16){
 const SOUND={tap:()=>tone([420],.03,"sine",.12),good:()=>tone([523,784]),bad:()=>tone([220,165],.12,"square",.05),win:()=>tone([523,659,784,1047,1319],.11),lose:()=>tone([392,330,262],.16),done:()=>tone([523,659,784])};
 const buzz=p=>{if(store.sound&&navigator.vibrate)navigator.vibrate(p)};
 // у ответов и микрофона свои звуки
-addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.matches(".opt,#rec,#sound,#listen"))SOUND.tap()});
-function drawSound(){$("sound").replaceChildren(icon(store.sound?"on":"off"));$("sound").setAttribute("aria-label",store.sound?"Выключить звук":"Включить звук")}
+addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.matches(".opt,.word,#rec,#sound,#listen,#listenheard"))SOUND.tap()});
+function drawSound(){$("sound").replaceChildren(icon(store.sound?"on":"off"));$("sound").setAttribute("aria-label",store.sound?"Turn sound off":"Turn sound on")}
 $("sound").onclick=()=>{store.sound=!store.sound;save();drawSound();SOUND.good()};
 
 // верёвка между банками: узелок показывает ход игры, волна — запись голоса
@@ -273,22 +418,24 @@ function readBoard(){
   try{const raw=JSON.parse(q.get("r"));if(Array.isArray(raw))list=raw}catch(e){}
   list=list.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].trim()&&okScore(x[1]))
     .slice(0,10).map(x=>({name:x[0].trim().slice(0,20),score:x[1],full:x[2]!==0,me:false}));
-  return list.length?list:[{name:rivalName,score:rivalScore,full:rivalFull,me:false}];
+  return list.length?list:[{name:invite.name,score:invite.score,full:invite.full,me:false}];
 }
-const friends=hasRival?readBoard():[];
+const friends=invite?readBoard():[];
 // запоминаем друзей из вызова для общего рейтинга на этом телефоне
 friends.filter(x=>x.full&&!same(x.name,store.name)).forEach(x=>{
   let f=store.friends.find(y=>same(y.name,x.name));
-  if(!f)store.friends.push(f={name:x.name,levels:{}});
-  f.levels[rivalPhrase]=Math.max(okScore(f.levels[rivalPhrase])?f.levels[rivalPhrase]:0,x.score);
+  if(!f)store.friends.push(f={name:x.name,langs:{}});
+  const known=f.langs[invite.lang]=f.langs[invite.lang]||{}, old=known[invite.phrase];
+  known[invite.phrase]=Math.max(okScore(old)?old:0,x.score);
 });
-if(hasRival)save();
+if(invite)save();
 // сначала полные баллы, неполные всегда ниже и с ними не сравниваются
 const byRank=(a,b)=>b.full-a.full||b.score-a.score;
 // один человек (по имени) остаётся в таблице один раз, с лучшим результатом
 function board(mine){
   const me={name:mine,score,full:voice!==null,me:true};
-  const rows=duel?friends.map(x=>({...x})):[];
+  // соперника от игры в таблицу и в ссылку не пишем: это не человек
+  const rows=duel&&!duel.bot?friends.map(x=>({...x})):[];
   const at=rows.findIndex(x=>same(x.name,mine));
   if(at<0)rows.push(me);
   else rows[at]={...[rows[at],me].sort(byRank)[0],me:true};
@@ -300,17 +447,18 @@ function board(mine){
 }
 const line=(name,value,me)=>{const e=el("li","",me?"me":"");e.append(el("span",name),el("b",value));return e};
 function drawBoard(){
-  const rows=board($("name").value.trim()||"Ты");
+  const rows=board($("name").value.trim()||"You");
   $("boardbox").hidden=rows.length<2;
-  $("board").replaceChildren(...rows.map(x=>line(x.name,x.score+"%"+(x.full?"":" без голоса"),x.me)));
+  $("board").replaceChildren(...rows.map(x=>line(x.name,x.score+"%"+(x.full?"":" no voice"),x.me)));
 }
 
-const words=s=>s.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);
-const original=()=>PHRASES[idx][0];
-const needGuess=()=>duel&&rivalHeard!=="";
+const words=s=>s.normalize("NFC").toLowerCase().replace(/’/g,"'").replace(/ß/g,"ss").replace(/[^\p{L}' ]/gu," ").split(/\s+/).filter(Boolean);
+const phrases=()=>L().items[idx][0], original=()=>phrases()[0];
+const needGuess=()=>!!duel&&duel.heard!==""&&!duel.bot;
 const short=s=>s.length>10?s.slice(0,9)+"…":s;
+const quote=s=>"“"+s+"”";
 
-const SCREENS=["home","levels","rating","guess","quiz","voice","result"];
+const SCREENS=["home","match","levels","rating","guess","quiz","voice","result"];
 let cancelRec=()=>{};
 function screen(id,title,sub,progress){
   cancelRec();visit++;
@@ -319,49 +467,117 @@ function screen(id,title,sub,progress){
   $("title").replaceChildren(title,...(sub?[el("small",sub)]:[]));
   $("homebtn").style.visibility=id==="home"?"hidden":"";
   $("line").classList.toggle("big",id==="home");
-  $("lefty").textContent=duel?short(rivalName):"Ты";$("righty").textContent=duel?"Ты":"Друг";
+  // в вызове по ссылке первым говорил друг, в быстрой дуэли слева ты
+  const names=!duel?["You","Rival"]:duel.bot?["You",short(duel.name)]:[short(duel.name),"You"];
+  $("lefty").textContent=names[0];$("righty").textContent=names[1];
+  $("foe").hidden=true;
   $("status").textContent="";
   string(progress,0,9);
   scrollTo(0,0);$(id).focus({preventScroll:true});
 }
 function round(id,n){ // n: номер с конца, 2 — вопрос, 1 — голос
   const total=needGuess()?3:2;
-  screen(id,"Уровень "+(idx+1),"Раунд "+(total-n+1)+" из "+total,(total-n)/total);
+  screen(id,label(idx),L().name+" · round "+(total-n+1)+" of "+total,(total-n)/total);
+  if(duel&&duel.bot)foe(id);
 }
+// что сейчас делает соперник, пока ты отвечаешь
+function foe(id){
+  const say=t=>{$("foe").textContent=duel.name+" "+t;$("foe").hidden=false};
+  say(id==="quiz"?"is answering…":"is speaking…");
+  later(1800+Math.random()*3500,()=>say(id==="quiz"?(duel.right?"got it right":"got it wrong"):"is done"));
+}
+// язык выбирают на главной, в уровнях и в рейтинге
+function drawLangs(box,redraw){
+  $(box).replaceChildren(...Object.entries(LANGS).map(([k,x])=>{
+    const b=el("button","","btn"+(k===lang?" on":""));
+    b.append(el("b",STEPS[rank(k)][0]),x.name);b.setAttribute("aria-pressed",k===lang);
+    b.onclick=()=>{setLang(k);redraw();[...$(box).children].find(e=>e.classList.contains("on")).focus({preventScroll:true})};
+    return b;
+  }));
+}
+function setLang(k){lang=store.lang=k;save()}
 function home(){
-  duel=false;screen("home","","",.5);
-  $("invite").hidden=!hasRival;
-  $("invitetext").textContent=rivalName+" вызывает тебя! "+(rivalFull?"Побей "+rivalScore+"%":"Голосовой раунд у соперника пропущен");
+  duel=null;
+  const days=streak();
+  screen("home",allStars()?"★ "+allStars():"",days>1?days+"-day streak":"",.5);
+  drawLangs("homelangs",home);
+  // если есть вызов, главное на экране — он
+  $("demo").hidden=$("lead").hidden=!!invite;
+  if(!invite)demo(0);
+  $("invite").hidden=!invite;
+  if(invite)$("invitetext").textContent=invite.name+" challenges you in "+LANGS[invite.lang].name+"! "+(invite.full?"Beat "+invite.score+"%":"They skipped the voice round");
   const n=nextLevel();
-  $("playtext").textContent=hasRival?"Играть одному":store.levels[0]?"Уровень "+(n+1):"Старт";
-  $("play").className="btn big "+(hasRival?"dark":"red");
+  $("playtext").textContent="Solo: "+label(n);
+  $("find").className="btn big "+(invite?"dark":"red");
+}
+// подбираем соперника: фразу, его ответ и речь выбираем заранее, от игры игрока они не зависят
+function findRival(){
+  const t=rank(), ids=L().tiers[t].filter(i=>i!==idx), pick=a=>a[Math.floor(Math.random()*a.length)];
+  idx=pick(ids);
+  // речь соперника: точная фраза, похожая или похожая без пары последних слов; балл считаем так же, как игроку
+  const luck=Math.random(), said=luck<.3?original():pick(phrases().slice(1));
+  const heard=luck>.75?said.split(" ").slice(0,-2).join(" "):said, right=Math.random()<.75;
+  duel={bot:true,lang,phrase:idx,name:pick(BOTS.filter(x=>!same(x,store.name))),full:true,heard,right,score:total(right,voiceScore(heard)),counted:false};
+  screen("match","Quick duel",L().name+" · "+STEPS[t][0],.5);
+  $("lefty").textContent="You";$("righty").textContent="…";
+  const me=store.name||"You";
+  $("myface").textContent=[...me][0].toUpperCase();$("myname").textContent=me;$("mylevel").textContent=$("foelevel").textContent=STEPS[t].join(" ");
+  $("foelevel").textContent="";$("foeface").textContent="?";$("foename").textContent="Searching…";
+  $("matchinfo").textContent="Looking for level "+STEPS[t][0];
+  $("fight").hidden=true;$("match").classList.add("wait");
+  later(1700,()=>{
+    $("match").classList.remove("wait");
+    $("foeface").textContent=duel.name[0];$("foename").textContent=duel.name;$("foelevel").textContent=STEPS[t].join(" ");
+    $("righty").textContent=duel.name;$("matchinfo").textContent="Demo opponent";
+    $("fight").hidden=false;$("fight").focus({preventScroll:true});SOUND.good();string(.5,0,14);
+  });
+}
+$("find").onclick=findRival;
+$("fight").onclick=()=>start(idx,duel);
+// пример на главной: слева сказали, справа телефон услышал
+function demo(i){
+  const box=$("demo"),pair=L().demo[i%L().demo.length];
+  [...box.children].forEach((e,k)=>e.textContent=pair[k]+(k?"?":""));
+  box.classList.remove("go");void box.offsetWidth;box.classList.add("go");
+  if(i)string(.5,0,9);
+  if(!calm)later(3200,()=>demo(i+1));
 }
 function levels(){
-  duel=false;screen("levels","Уровни",Object.keys(store.levels).length+" из "+PHRASES.length+" пройдено",.5);
-  const now=nextLevel();
-  $("levels").replaceChildren(...[["Лёгкие",0,3],["Средние",3,7],["Сложные",7,10]].flatMap(([name,from,to])=>{
-    const g=el("div","","grid");
-    for(let i=from;i<to;i++){
-      const b=el("button",i+1,"btn lvl"+(i===now?" now":"")), st=el("span","","st"), n=starsFor(store.levels[i]);
+  duel=null;screen("levels","Levels",L().name+": "+Object.keys(prog().levels).length+" of "+L().items.length+" done",.5);
+  const now=nextLevel(), langs=el("div","","langs");
+  langs.id="levellangs";langs.setAttribute("role","group");langs.setAttribute("aria-label","Language");
+  $("levels").replaceChildren(langs,...L().tiers.flatMap((ids,t)=>{
+    const [code,name]=STEPS[t], head=el("p","","tier"), g=el("div","","grid");
+    head.append(el("b",code+" "),name,el("span","★ "+tierStars(t)+"/"+ids.length*3));
+    ids.forEach((i,k)=>{
+      const b=el("button",k+1,"btn lvl"+(i===now?" now":"")), st=el("span","","st"), n=starsFor(prog().levels[i]);
       b.disabled=!isOpen(i);
-      if(b.disabled)st.append(icon("lock"));else for(let k=0;k<3;k++)st.append(icon("star",k<n?"got":""));
-      b.setAttribute("aria-label","Уровень "+(i+1)+(b.disabled?", закрыт":", звёзд: "+n));
+      if(b.disabled)st.append(icon("lock"));else for(let m=0;m<3;m++)st.append(icon("star",m<n?"got":""));
+      b.setAttribute("aria-label",code+", level "+(k+1)+(b.disabled?", locked":", stars: "+n)+". Sounds: "+L().items[i][2]);
       b.append(st);b.onclick=()=>start(i);g.append(b);
-    }
-    return [el("p",name,"tier"),g];
-  }),el("p","Пройди уровень, чтобы открыть следующий.","note"));
+    });
+    return [head,g];
+  }),el("p","Start at any level from A1 to C1. Finish a phrase to unlock the next one.","note"));
+  drawLangs("levellangs",levels);
 }
 function rating(){
-  duel=false;screen("rating","Рейтинг","",.5);
-  const sum=o=>Object.values(o).reduce((a,x)=>a+(okScore(x)?x:0),0), all=Object.values(store.levels), duels=Object.values(store.duels);
-  $("sstars").textContent=all.reduce((a,x)=>a+starsFor(x),0)+"/"+PHRASES.length*3;
-  $("swins").textContent=duels.filter(x=>x>0).length;$("sloss").textContent=duels.filter(x=>x<0).length;
-  const me=store.name||"Ты";
-  const rows=[{name:me,n:sum(all.map(x=>x[1]?x[0]:0)),me:true},...store.friends.filter(f=>!same(f.name,me)).map(f=>({name:f.name.slice(0,20),n:sum(f.levels)}))].sort((a,b)=>b.n-a.n).slice(0,20);
+  duel=null;screen("rating","Rating",L().name,.5);
+  drawLangs("ratelangs",rating);
+  const t=rank(), up=STEPS[t+1];
+  $("rank").textContent=STEPS[t][0];$("rankname").textContent=L().name+" · "+STEPS[t][1];
+  $("ladder").replaceChildren(...STEPS.map((x,k)=>el("span",x[0],k<=t?"on":"")));
+  $("need").textContent=up?"To reach "+up.join(" ")+", earn "+tierNeed(t+1)+" stars on "+up[0]+" phrases. You have "+tierStars(t+1)+".":"This is the top level!";
+  const sum=o=>Object.values(o||{}).reduce((a,x)=>a+(okScore(x)?x:0),0);
+  const mine=Object.values(prog().levels), duels=Object.entries(store.duels).filter(([k])=>k.startsWith(lang+"|")).map(x=>x[1]);
+  $("sstars").textContent=allStars()+"/"+L().items.length*3;
+  $("swins").textContent=prog().wins+duels.filter(x=>x>0).length;$("sloss").textContent=prog().losses+duels.filter(x=>x<0).length;
+  const me=store.name||"You";
+  const rows=[{name:me,n:sum(mine.map(x=>x[1]?x[0]:0)),me:true},...store.friends.filter(f=>!same(f.name,me)&&f.langs[lang]).map(f=>({name:f.name,n:sum(f.langs[lang])}))].sort((a,b)=>b.n-a.n).slice(0,20);
   $("total").replaceChildren(...rows.map(x=>line(x.name,x.n,x.me)));
 }
-function start(i,withRival){
-  idx=i;duel=!!withRival;
+function start(i,rival){
+  if(rival)setLang(rival.lang);
+  idx=i;duel=rival||null;
   score=0;right=false;voice=null;heard="";guessed=null;
   needGuess()?guess():ask();
 }
@@ -381,33 +597,42 @@ function choices(box,texts,shift,done){
 }
 function guess(){
   round("guess",3);
-  $("guessheard").textContent="«"+rivalHeard+"»";
-  $("guessnext").hidden=true;
-  choices("guessopts",PHRASES[idx],idx*3+1,ok=>{
+  $("guessheard").textContent=quote(duel.heard);$("guessheard").lang=$("guessopts").lang=lang;
+  $("guessnext").hidden=true;$("listenheard").hidden=!window.speechSynthesis;
+  choices("guessopts",phrases(),idx*3+1,ok=>{
     guessed=ok;$("guessnext").hidden=false;
-    $("status").textContent=ok?"Угадано!":"Не угадано. Правильный вариант отмечен зелёным.";
+    $("status").textContent=ok?"You guessed it!":"Not quite. The right phrase is green.";
     $("guessnext").focus();
   });
 }
 $("guessnext").onclick=ask;
 function ask(){
   round("quiz",2);
-  const [text,opts]=QUIZ[idx];
+  const [text,...opts]=L().items[idx][4];
   $("question").textContent=text;
   choices("options",opts,idx+1,ok=>{right=ok;later(ok?700:1400,say)});
 }
 function say(){
   round("voice",1);
-  $("phrase").textContent=original();
+  $("phrase").textContent=original();$("phrase").lang=$("live").lang=lang;
+  // длинные немецкие слова на узком экране не помещаются крупно
+  $("phrase").style.fontSize=original().split(" ").some(w=>w.length>16)?"20px":"";
+  const [,translation,sounds,advice]=L().items[idx];
+  $("trans").textContent=translation;$("trans").hidden=!translation;
+  $("tip").replaceChildren(el("b","Sound: "+sounds+". "),advice);
+  $("live").hidden=true;$("tip").hidden=false;
   $("listen").hidden=!window.speechSynthesis;
   $("rec").disabled=!SR;$("skip").hidden=!!SR;
-  $("reclabel").textContent=SR?"Нажми и говори":"";
-  if(!SR)$("status").textContent="Этот браузер не распознаёт речь. Открой в Chrome или Safari либо пропусти раунд.";
+  $("reclabel").textContent=SR?"Tap and speak":"";
+  if(!SR)$("status").textContent="This browser can't recognise speech. Open the game in Chrome or Safari, or skip the round.";
 }
-$("listen").onclick=()=>{
+function speak(text){
+  if(!window.speechSynthesis)return;
   cancelRec();speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(original());u.lang="en-US";u.rate=.85;speechSynthesis.speak(u);
-};
+  const u=new SpeechSynthesisUtterance(text);u.lang=L().code;u.rate=.85;speechSynthesis.speak(u);
+}
+$("listen").onclick=()=>speak(original());
+$("listenheard").onclick=()=>speak(duel.heard);
 // какие слова фразы распознаны, по порядку (наибольшая общая подпоследовательность)
 function matched(target,said){
   const t=Array.from({length:target.length+1},()=>Array(said.length+1).fill(0));
@@ -422,49 +647,58 @@ function matched(target,said){
 }
 // пробелы не считаем: «cook book» и «cookbook» звучат одинаково
 const isPerfect=text=>words(text).join("")===words(original()).join("");
-function grade(text,confidence){
-  heard=text.trim().slice(0,HEARD_MAX);
+// confidence браузера не используем: Chrome отдаёт почти 0 даже на чёткой речи, и балл выходил бы несправедливым
+function voiceScore(text){
   const hit=matched(words(original()),words(text));
-  const share=hit.filter(Boolean).length/hit.length;
-  // некоторые браузеры не отдают confidence (0): тогда считаем только слова
-  voice=isPerfect(text)?100:Math.round(100*share*(confidence>0?0.6+0.4*confidence:1));
+  return isPerfect(text)?100:Math.round(100*hit.filter(Boolean).length/hit.length);
+}
+// вопрос и голос дают по половине балла, угадывание в балл не входит: у первого игрока его не было
+const total=(right,voice)=>Math.round(((right?100:0)+(voice||0))/2);
+function grade(text){
+  heard=text.trim().slice(0,HEARD_MAX);
+  voice=voiceScore(text);
   finish();
 }
 function finish(){
   const full=voice!==null;
-  // вопрос и голос дают по половине балла, угадывание в балл не входит: у игрока А его не было
-  score=Math.round(((right?100:0)+(voice||0))/2);
-  const perfect=full&&isPerfect(heard), compare=duel&&full&&rivalFull, diff=compare?Math.sign(score-rivalScore):0;
-  const old=store.levels[idx];
-  if(!old||full>old[1]||(+full===old[1]&&score>old[0]))store.levels[idx]=[score,full?1:0];
-  // один вызов — один исход, лучший из попыток
-  if(compare){const key=[rivalPhrase,rivalScore,rivalName,rivalHeard].join("|");store.duels[key]=Math.max(diff,store.duels[key]??-1)}
+  score=total(right,voice);
+  const perfect=full&&isPerfect(heard), compare=!!duel&&full&&duel.full, diff=compare?Math.sign(score-duel.score):0;
+  const before=rank(), old=prog().levels[idx];
+  if(!old||full>old[1]||(+full===old[1]&&score>old[0]))prog().levels[idx]=[score,full?1:0];
+  if(compare&&duel.bot){if(!duel.counted&&diff)prog()[diff>0?"wins":"losses"]++;duel.counted=true}
+  // один вызов из ссылки — один исход, лучший из попыток
+  else if(compare){const key=[lang,duel.phrase,duel.score,duel.name,duel.heard].join("|");store.duels[key]=Math.max(diff,store.duels[key]??-1)}
+  if(store.day!==dayKey(0)){store.streak=streak()+1;store.day=dayKey(0)}
+  if(!duel)prog().last=idx;
+  const risen=rank()>before;
   save();
-  screen("result","Уровень "+(idx+1),"Итог",1);
+  screen("result",label(idx),L().name+" · result",1);
 
-  const card=(title,text)=>{const e=el("div","","card");if(title)e.append(el("small",title));e.append(el("div",text,"heard"));return e};
-  const cards=[card(duel?"Ты":"",full?"«"+heard+"»":"голос пропущен")];
-  if(duel)cards.unshift(card(rivalName,rivalHeard?"«"+rivalHeard+"»":rivalFull?"нет данных":"голос пропущен"));
-  $("cards").replaceChildren(...cards);$("cards").className=duel?"two":"";
+  const card=(title,text)=>{const e=el("div","","card"),h=el("div",text,"heard");h.lang=lang;if(title)e.append(el("small",title));e.append(h);return e};
+  const cards=[card(duel?"You":"",full?quote(heard):"voice skipped")];
+  if(duel)cards[duel.bot?"push":"unshift"](card(duel.name+(duel.bot?" (demo)":""),duel.heard?quote(duel.heard):duel.full?"no data":"voice skipped"));
+  $("cards").replaceChildren(...cards);$("cards").className=duel?"two":"";$("original").lang=lang;
   const hit=!full?[]:perfect?words(original()).map(()=>true):matched(words(original()),words(heard));
-  $("original").replaceChildren("Оригинал: ",...original().split(" ").flatMap((w,i)=>[el("span",w,!full?"":hit[i]?"ok":"bad")," "]));
+  $("original").replaceChildren("Original: ",...original().split(" ").flatMap((w,i)=>{const b=el("button",w,"word "+(!full?"":hit[i]?"ok":"bad"));b.onclick=()=>speak(w);return[b," "]}));
+  $("hint").hidden=!window.speechSynthesis;
 
-  const solo=perfect?"Телефон понял тебя идеально":!full?"Голосовой раунд пропущен":"Телефон всё перепутал!";
-  $("verdict").textContent=!duel?solo:!compare?"Победителя нет: без голосового раунда баллы не сравниваем":
-    (diff>0?"🏆 Победа! "+score+" против "+rivalScore:diff<0?rivalName+" впереди: "+rivalScore+" против "+score:"Ничья: "+score+" на "+rivalScore)
-    +(perfect?". Телефон понял тебя идеально":"");
+  const solo=perfect?"The phone understood you perfectly":!full?"Voice round skipped":"The phone got it all mixed up!";
+  $("verdict").textContent=!duel?solo:!compare?"No winner":diff>0?"🏆 You win!":diff<0?duel.name+" wins":"It's a draw!";
+  const sub=!duel?"":!compare?"Scores without a voice round aren't compared":score+" vs "+duel.score+(perfect?". The phone understood you perfectly":"");
+  $("sub").textContent=[sub,risen?"New level in "+L().name+": "+STEPS[rank()].join(" ")+"!":""].filter(Boolean).join(". ");$("sub").hidden=!$("sub").textContent;
   const n=starsFor([score,full]);
   $("stars").replaceChildren(...[0,1,2].map(k=>icon("star",k<n?"got":"")));$("stars").hidden=!full;
   count(score);
-  $("detail").textContent=(guessed===null?"":"Угадывание: "+(guessed?"верно":"мимо")+" (в балл не входит) · ")
-    +"Вопрос: "+(right?"верно":"неверно")+" · Голос: "+(full?voice+"%":"пропущен, балл неполный");
-  $("sharetext").textContent=full?"Отправь другу, пусть угадает":"Вызвать друга";
-  $("harder").textContent=idx===LAST?"Начать с первого уровня":duel?"Реванш: новая фраза":perfect?"Фраза сложнее":"Следующий уровень";
-  if(perfect&&idx===LAST)$("status").textContent="Это была самая сложная фраза.";
-  $("again").hidden=!full;
+  $("detail").textContent=(guessed===null?"":"Guess: "+(guessed?"right":"wrong")+" (not scored) · ")
+    +"Question: "+(right?"right":"wrong")+" · Voice: "+(full?voice+"%":"skipped, partial score");
+  const final=order().indexOf(idx)===order().length-1;
+  $("sharetext").textContent=full?"Send to a friend, let them guess":"Challenge a friend";
+  $("harder").textContent=duel&&duel.bot?"Find a new opponent":final?"Start over":duel?"Rematch: new phrase":perfect?"Harder phrase":"Next level";
+  if(perfect&&final)$("status").textContent="That was the hardest phrase.";
+  $("picture").hidden=!full;$("again").hidden=!full||!!(duel&&duel.bot); // исход быстрой дуэли не переигрываем
   $("name").value=$("name").value||store.name;
   drawBoard();
-  if(diff>0||(!duel&&perfect)){SOUND.win();confetti();buzz([40,60,120])}
+  if(risen||diff>0||(!duel&&perfect)){SOUND.win();confetti();buzz([40,60,120])}
   else diff<0?SOUND.lose():SOUND.done();
 }
 function count(to){
@@ -477,56 +711,161 @@ $("name").oninput=()=>{store.name=$("name").value.trim();save();drawBoard()};
 // voice и heard не сбрасываем: неудачная повторная попытка не стирает прошлый результат
 $("skip").onclick=finish;
 $("again").onclick=say;
-$("harder").onclick=()=>start((idx+1)%PHRASES.length);
+$("harder").onclick=()=>duel&&duel.bot?findRival():start(following(idx));
 $("play").onclick=()=>start(nextLevel());
-$("accept").onclick=()=>start(rivalPhrase,true);
+$("accept").onclick=()=>start(invite.phrase,invite);
 $("homebtn").onclick=home;
 $("tolevels").onclick=$("tolevels2").onclick=levels;
 $("torating").onclick=rating;
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const ERRORS={"not-allowed":"Нет доступа к микрофону. Разреши его в настройках браузера или пропусти раунд.",
-  "service-not-allowed":"Распознавание речи здесь запрещено. Открой ссылку в Safari или Chrome либо пропусти раунд.",
-  "no-speech":"Ничего не слышно. Попробуй ещё раз."};
+const ERRORS={"not-allowed":"No access to the microphone. Allow it for this site in your browser settings.",
+  "service-not-allowed":"Your phone blocked speech recognition. On iPhone turn on Settings → General → Keyboard → Enable Dictation, then open the game in Safari.",
+  "audio-capture":"The microphone is missing or used by another app.",
+  "network":"The browser couldn't reach the speech service. Check your connection and open the game in Chrome or Safari: other browsers often don't support it.",
+  "language-not-supported":"This browser can't recognise this language. Open the game in Chrome or Safari.",
+  "aborted":"The recording was interrupted. Try again.",
+  "cut":"The recording stopped too early. Try again.",
+  "timeout":"No answer from the phone. Try again."};
+// Chrome на Android повторяет в новом куске всё сказанное раньше: такие повторы не складываем
+function joinParts(parts){
+  const out=[];
+  for(const x of parts){
+    const now=x.replace(/\s+/g," ").trim(), prev=out[out.length-1];
+    if(!now)continue;
+    if(prev&&words(now).join(" ").startsWith(words(prev).join(" ")))out[out.length-1]=now;else out.push(now);
+  }
+  return out.join(" ").slice(0,HEARD_MAX);
+}
 let stopRec=null; // не null, пока идёт запись
 $("rec").onclick=()=>{
   if(stopRec)return stopRec();
-  let done=false, timer=0, r;
-  const idle=()=>{done=true;clearTimeout(timer);stopRec=null;cancelRec=()=>{};$("rec").classList.remove("on");$("reclabel").textContent="Нажми и говори";string(knotTo,0)};
+  const began=performance.now();
+  // stage: 0 — микрофон ещё не включился, 1 — включился, 2 — слышен звук
+  let done=false, timer=0, pause=0, r, text="", final=false, stage=0, tries=0;
+  const drop=()=>{if(!r)return;r.onresult=r.onerror=r.onend=r.onaudiostart=r.onsoundstart=r.onspeechstart=null;try{r.abort()}catch(e){}};
+  const idle=()=>{done=true;clearTimeout(timer);clearTimeout(pause);drop();stopRec=null;cancelRec=()=>{};$("rec").classList.remove("on");$("reclabel").textContent="Tap and speak";$("live").hidden=true;$("tip").hidden=false;string(knotTo,0)};
   // любой исход записи обрабатываем один раз; после неудачи раунд можно пропустить
-  const end=(message,result)=>{
+  const fail=code=>{
     if(done)return;
-    idle();
-    if(result)return grade(result.transcript,result.confidence);
-    SOUND.bad();$("status").textContent=message;$("skip").hidden=false;
+    idle();SOUND.bad();$("skip").hidden=false;
+    $("status").textContent=(code==="no-speech"?["The microphone didn't start. Check that access is allowed and tap again.",
+      "The microphone is on but there is no sound. Speak up or check which microphone is selected.",
+      "I can hear you but can't make out the words. Speak clearly and a bit slower."][stage]:ERRORS[code]||"Couldn't recognise that. Try again.")+" (code: "+code+(code==="no-speech"?"-"+stage:"")+")";
   };
-  if(window.speechSynthesis)speechSynthesis.cancel();
-  // звук игры не должен мешать микрофону
-  if(audio&&audio.state==="running")audio.suspend();
-  $("skip").hidden=true;$("status").textContent="";$("reclabel").textContent="Слушаю… Нажми, когда закончишь";
-  $("rec").classList.add("on");string(knotTo,13);buzz(30);
-  try{
-    r=new SR();r.lang="en-US";r.interimResults=false;
-    r.onresult=e=>{const a=e.results[0][0];a.transcript.trim()?end("",a):end(ERRORS["no-speech"])};
-    r.onerror=e=>end(ERRORS[e.error]||"Не получилось распознать ("+e.error+"). Попробуй ещё раз.");
-    r.onend=()=>end(ERRORS["no-speech"]);
-    stopRec=()=>{try{r.stop()}catch(e){}};
-    cancelRec=()=>{idle();try{r.abort()}catch(e){}};
+  // если браузер успел что-то расслышать, но не прислал итог, берём услышанное
+  const flush=code=>{
+    if(done)return;
+    if(!text)return fail(code);
+    // браузер сам оборвал запись в самом начале: не засчитываем обрывок как ответ
+    if(!final&&!stopRec.asked&&words(text).length<words(original()).length/2)return fail("cut");
+    idle();grade(text);
+  };
+  const hear=n=>{if(done||n<=stage)return;stage=n;if(stopRec&&stopRec.asked)return;$("reclabel").textContent=n<2?"Speak! Tap when you finish":"I hear you… Tap when you finish";string(knotTo,n<2?7:15)};
+  function listen(){
+    let failed="";
+    r=new SR();r.lang=L().code;r.interimResults=true;
+    // в обычном режиме Chrome иногда сам обрывает фразу на середине, поэтому конец определяем по паузе
+    r.continuous=true;r.maxAlternatives=1;
+    r.onaudiostart=()=>hear(1);
+    r.onsoundstart=r.onspeechstart=()=>hear(2);
+    r.onresult=e=>{
+      if(done)return;
+      const all=Array.from(e.results), last=all[all.length-1];
+      if(!last)return;
+      const heardNow=joinParts(all.map(x=>x[0].transcript));
+      if(heardNow&&heardNow!==text){
+        // браузер не всегда сам замечает конец фразы: после паузы завершаем запись сами
+        clearTimeout(pause);pause=setTimeout(finishUp,2500);
+        text=heardNow;hear(2)}
+      $("live").textContent=text;
+      final=last.isFinal;
+      // кусок готов: ждём чуть-чуть, вдруг игрок продолжит
+      if(final&&text){clearTimeout(pause);pause=setTimeout(()=>flush("no-speech"),1200)}
+    };
+    r.onerror=e=>{failed=e.error};
+    // итог решаем в конце: часть браузеров присылает последний текст уже после ошибки или остановки
+    r.onend=()=>setTimeout(()=>{
+      if(done)return;
+      const code=failed||"no-speech";
+      // тишина или сбой в первые секунды: включаем запись снова сами, кнопку жать не надо
+      if(!text&&stopRec&&!stopRec.asked&&tries<2&&/^(no-speech|aborted)$/.test(code)&&performance.now()-began<12000){tries++;return attempt()}
+      flush(code);
+    },250);
     r.start();
-    // если браузер завис и не прислал ни результата, ни ошибки
-    timer=setTimeout(()=>{end("Телефон не ответил. Попробуй ещё раз.");try{r.abort()}catch(e){}},20000);
-  }catch(e){end("Не получилось включить распознавание. Попробуй ещё раз.")}
+  }
+  // просим браузер закончить; если он молчит, берём то, что уже услышано
+  function finishUp(){
+    if(done||!stopRec)return;
+    stopRec.asked=true;$("reclabel").textContent="Checking…";
+    try{r.stop()}catch(e){}
+    clearTimeout(pause);pause=setTimeout(()=>flush("no-speech"),2000);
+  }
+  function attempt(){try{drop();listen()}catch(e){fail(e.name||"start")}}
+  // случайное двойное нажатие запись не останавливает
+  stopRec=()=>{if(performance.now()-began<700||stopRec.asked)return;finishUp()};
+  cancelRec=idle;
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  // звук игры и микрофон на iPhone делят один канал: перед записью закрываем звук совсем
+  if(audio){try{audio.close()}catch(e){}audio=null}
+  $("skip").hidden=true;$("status").textContent="";$("reclabel").textContent="Starting the microphone…";
+  $("live").textContent="";$("live").hidden=false;$("tip").hidden=true;
+  $("rec").classList.add("on");string(knotTo,3);
+  // если браузер завис и не прислал ни результата, ни ошибки
+  timer=setTimeout(()=>flush("timeout"),20000);
+  attempt();
 };
-$("share").onclick=async()=>{
-  const name=$("name").value.trim()||"Друг", full=voice!==null;
-  const data={p:idx,s:score,v:full?1:0,n:name,r:JSON.stringify(board(name).map(x=>[x.name,x.score,x.full?1:0]))};
+function challenge(){
+  const name=$("name").value.trim()||"Friend", full=voice!==null;
+  const data={l:lang,p:idx,s:score,v:full?1:0,n:name,r:JSON.stringify(board(name).map(x=>[x.name,x.score,x.full?1:0]))};
   if(full)data.h=heard;
-  const url=location.href.split("#")[0]+"#"+new URLSearchParams(data);
-  const text=full?"Телефон услышал: «"+heard+"». Угадаешь, что это было на самом деле?":name+" вызывает тебя на дуэль по английскому!";
+  return {url:location.href.split(/[?#]/)[0]+"#"+new URLSearchParams(data),
+    text:full?"My phone heard: "+quote(heard)+". Can you guess the real "+L().name+" phrase?":name+" challenges you to a duel in "+L().name+"!"};
+}
+$("share").onclick=async()=>{
+  const {url,text}=challenge();
   try{
     if(navigator.share)await navigator.share({text,url});
-    else{await navigator.clipboard.writeText(text+" "+url);$("status").textContent="Ссылка скопирована."}
+    else{await navigator.clipboard.writeText(text+" "+url);$("status").textContent="Link copied."}
   }catch(e){if(e.name!=="AbortError")$("status").textContent=url}
+};
+// картинка с услышанным: оригинал на ней не показываем, чтобы было что угадывать
+function draw(){
+  const c=document.createElement("canvas"),g=c.getContext("2d"),W=1080,H=1350;c.width=W;c.height=H;
+  const font=n=>g.font="900 "+n+"px ui-rounded,'SF Pro Rounded',system-ui,sans-serif";
+  g.fillStyle="#0d5a52";g.fillRect(0,0,W,H);
+  g.fillStyle="#ffffff12";for(let x=27;x<W;x+=54)for(let y=27;y<H;y+=54){g.beginPath();g.arc(x,y,4,0,7);g.fill()}
+  // те же банки, что в шапке игры
+  g.save();g.scale(3,3);g.translate(0,20);
+  g.strokeStyle="#fff3d9";g.lineWidth=3;g.stroke(new Path2D("M80 62Q180 116 280 62"));
+  document.querySelectorAll("#line g:not(:last-of-type)").forEach(group=>[...group.children].forEach(n=>{
+    const a=k=>+n.getAttribute(k);
+    if(n.tagName==="path"){const f=n.getAttribute("fill"),d=new Path2D(n.getAttribute("d"));if(f==="none"){g.strokeStyle=n.getAttribute("stroke");g.stroke(d)}else{g.fillStyle=group.getAttribute("fill");g.fill(d)}}
+    else{g.fillStyle=n.getAttribute("fill");g.beginPath();g.ellipse(a("cx"),a("cy"),a("rx"),a("ry"),0,0,7);g.fill()}
+  }));
+  g.fillStyle="#14302c";for(const x of [70,82,278,290]){g.beginPath();g.arc(x,54,4.5,0,7);g.fill()}
+  g.restore();
+  g.textAlign="center";g.fillStyle="#c5e6d8";font(50);g.fillText("My phone heard:",W/2,480);
+  // подбираем размер, чтобы длинный текст поместился
+  let size=112,rows;
+  do{
+    size-=6;font(size);rows=[""];
+    for(const w of quote(heard).split(" ")){const t=rows[rows.length-1];if(t&&g.measureText(t+" "+w).width>W-140)rows.push(w);else rows[rows.length-1]=t?t+" "+w:w}
+  }while(size>40&&(rows.length*size*1.15>500||rows.some(x=>g.measureText(x).width>W-140)));
+  g.fillStyle="#ffc63f";rows.forEach((x,i)=>g.fillText(x,W/2,800+(i-(rows.length-1)/2)*size*1.15+size*.35,W-100));
+  g.fillStyle="#fff3d9";font(58);g.fillText("Can you guess what I said?",W/2,1185,W-100);
+  g.fillStyle="#c5e6d8";font(34);g.fillText("Tongue Twister Duel · "+L().name+" · prototype",W/2,1275);
+  return c;
+}
+$("picture").onclick=async()=>{
+  // собираем файл сразу, без ожидания: иначе Safari не откроет окно отправки
+  const raw=atob(draw().toDataURL("image/png").split(",")[1]);
+  const file=new File([Uint8Array.from(raw,x=>x.charCodeAt(0))],"tongue-twister-duel.png",{type:"image/png"});
+  const {url,text}=challenge(), data={files:[file],text:text+" "+url};
+  try{
+    if(navigator.canShare&&navigator.canShare(data))await navigator.share(data);
+    else{const a=el("a","");a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$("status").textContent="Picture saved."}
+  }catch(e){if(e.name!=="AbortError")$("status").textContent="Couldn't share the picture."}
 };
 drawSound();home();
 
