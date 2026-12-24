@@ -626,10 +626,12 @@ function say(){
   $("reclabel").textContent=SR?"Tap and speak":"";
   if(!SR)$("status").textContent="This browser can't recognise speech. Open the game in Chrome or Safari, or skip the round.";
 }
-function speak(text){
+let spoken; // ссылка нужна, чтобы браузер не удалил озвучку до события конца
+function speak(text,then){
   if(!window.speechSynthesis)return;
-  cancelRec();speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang=L().code;u.rate=.85;speechSynthesis.speak(u);
+  if(!then)cancelRec();
+  speechSynthesis.cancel();
+  const u=spoken=new SpeechSynthesisUtterance(text);if(then)u.onend=u.onerror=then;u.lang=L().code;u.rate=.85;speechSynthesis.speak(u);
 }
 $("listen").onclick=()=>speak(original());
 $("listenheard").onclick=()=>speak(duel.heard);
@@ -719,7 +721,12 @@ $("tolevels").onclick=$("tolevels2").onclick=levels;
 $("torating").onclick=rating;
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const ERRORS={"not-allowed":"No access to the microphone. Allow it for this site in your browser settings.",
+// iOS 27: если прервать запись через stop() или abort(), все следующие записи ничего не слышат, пока не закрыть браузер
+// (bugs.webkit.org/show_bug.cgi?id=321436). Поэтому на iPhone и iPad запись не прерываем, а перед каждой проигрываем фразу
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let busy=null; // на iOS: прошлая запись, которая ещё не закончилась сама
+const ERRORS={"stuck":"The iPhone microphone got stuck: this is an iOS bug. Close the browser completely and open the game again, or wait a minute.",
+  "not-allowed":"No access to the microphone. Allow it for this site in your browser settings.",
   "service-not-allowed":"Your phone blocked speech recognition. On iPhone turn on Settings → General → Keyboard → Enable Dictation, then open the game in Safari.",
   "audio-capture":"The microphone is missing or used by another app.",
   "network":"The browser couldn't reach the speech service. Check your connection and open the game in Chrome or Safari: other browsers often don't support it.",
@@ -737,21 +744,34 @@ function joinParts(parts){
   }
   return out.join(" ").slice(0,HEARD_MAX);
 }
+// из вариантов, которые предложил браузер, берём самый похожий на фразу: с акцентом верный часто не первый
+function bestOf(result){
+  const target=words(original()), hits=x=>matched(target,words(x.transcript)).filter(Boolean).length;
+  return Array.from(result).reduce((a,b)=>hits(b)>hits(a)?b:a).transcript;
+}
 let stopRec=null; // не null, пока идёт запись
 $("rec").onclick=()=>{
   if(stopRec)return stopRec();
+  if(busy){$("status").textContent="The microphone is finishing the last recording. Try again in a few seconds.";return}
   const began=performance.now();
   // stage: 0 — микрофон ещё не включился, 1 — включился, 2 — слышен звук
   let done=false, timer=0, pause=0, r, text="", final=false, stage=0, tries=0;
-  const drop=()=>{if(!r)return;r.onresult=r.onerror=r.onend=r.onaudiostart=r.onsoundstart=r.onspeechstart=null;try{r.abort()}catch(e){}};
+  const drop=()=>{if(!r)return;r.onresult=r.onerror=r.onend=r.onaudiostart=r.onsoundstart=r.onspeechstart=null;
+    if(!IOS){try{r.abort()}catch(e){}return}
+    // даём записи закончиться самой; если за 15 секунд не закончилась, выключаем микрофон
+    if(busy!==r)return;
+    const old=r;old.onend=()=>{if(busy===old)busy=null};
+    setTimeout(()=>{if(busy===old){busy=null;try{old.abort()}catch(e){}}},15000);
+  };
   const idle=()=>{done=true;clearTimeout(timer);clearTimeout(pause);drop();stopRec=null;cancelRec=()=>{};$("rec").classList.remove("on");$("reclabel").textContent="Tap and speak";$("live").hidden=true;$("tip").hidden=false;string(knotTo,0)};
   // любой исход записи обрабатываем один раз; после неудачи раунд можно пропустить
   const fail=code=>{
     if(done)return;
+    if(IOS&&stage===1&&/^(no-speech|aborted|timeout)$/.test(code))code="stuck";
     idle();SOUND.bad();$("skip").hidden=false;
     $("status").textContent=(code==="no-speech"?["The microphone didn't start. Check that access is allowed and tap again.",
       "The microphone is on but there is no sound. Speak up or check which microphone is selected.",
-      "I can hear you but can't make out the words. Speak clearly and a bit slower."][stage]:ERRORS[code]||"Couldn't recognise that. Try again.")+" (code: "+code+(code==="no-speech"?"-"+stage:"")+")";
+      "I can hear you but can't make out the words. Speak clearly and a bit slower."][stage]:ERRORS[code]||"Couldn't recognise that. Try again.")+" (code: "+code+(code==="no-speech"?"-"+stage:"")+", "+lang+(IOS?", iOS":"")+")";
   };
   // если браузер успел что-то расслышать, но не прислал итог, берём услышанное
   const flush=code=>{
@@ -762,43 +782,46 @@ $("rec").onclick=()=>{
     idle();grade(text);
   };
   const hear=n=>{if(done||n<=stage)return;stage=n;if(stopRec&&stopRec.asked)return;$("reclabel").textContent=n<2?"Speak! Tap when you finish":"I hear you… Tap when you finish";string(knotTo,n<2?7:15)};
+  const whole=()=>words(text).length>=words(original()).length;
   function listen(){
     let failed="";
     r=new SR();r.lang=L().code;r.interimResults=true;
     // в обычном режиме Chrome иногда сам обрывает фразу на середине, поэтому конец определяем по паузе
-    r.continuous=true;r.maxAlternatives=1;
+    r.continuous=!IOS;r.maxAlternatives=5;
     r.onaudiostart=()=>hear(1);
     r.onsoundstart=r.onspeechstart=()=>hear(2);
     r.onresult=e=>{
       if(done)return;
       const all=Array.from(e.results), last=all[all.length-1];
       if(!last)return;
-      const heardNow=joinParts(all.map(x=>x[0].transcript));
+      const heardNow=joinParts(all.map(bestOf));
       if(heardNow&&heardNow!==text){
         // браузер не всегда сам замечает конец фразы: после паузы завершаем запись сами
-        clearTimeout(pause);pause=setTimeout(finishUp,2500);
-        text=heardNow;hear(2)}
+        text=heardNow;hear(2);
+        clearTimeout(pause);pause=setTimeout(finishUp,whole()?2000:5000);
+      }
       $("live").textContent=text;
       final=last.isFinal;
-      // кусок готов: ждём чуть-чуть, вдруг игрок продолжит
-      if(final&&text){clearTimeout(pause);pause=setTimeout(()=>flush("no-speech"),1200)}
+      // кусок готов: если фраза ещё не вся, даём время вспомнить и договорить
+      if(final&&text){clearTimeout(pause);pause=setTimeout(()=>flush("no-speech"),whole()?900:4500)}
     };
     r.onerror=e=>{failed=e.error};
     // итог решаем в конце: часть браузеров присылает последний текст уже после ошибки или остановки
-    r.onend=()=>setTimeout(()=>{
+    r.onend=()=>{if(busy===r)busy=null;setTimeout(()=>{
       if(done)return;
       const code=failed||"no-speech";
       // тишина или сбой в первые секунды: включаем запись снова сами, кнопку жать не надо
-      if(!text&&stopRec&&!stopRec.asked&&tries<2&&/^(no-speech|aborted)$/.test(code)&&performance.now()-began<12000){tries++;return attempt()}
+      if(!text&&stopRec&&!stopRec.asked&&!IOS&&tries<2&&/^(no-speech|aborted)$/.test(code)&&performance.now()-began<12000){tries++;return attempt()}
       flush(code);
-    },250);
-    r.start();
+    },250)};
+    r.start();if(IOS)busy=r;
   }
   // просим браузер закончить; если он молчит, берём то, что уже услышано
   function finishUp(){
     if(done||!stopRec)return;
+    if(!r){idle();speechSynthesis.cancel();return} // запись ещё не началась
     stopRec.asked=true;$("reclabel").textContent="Checking…";
-    try{r.stop()}catch(e){}
+    if(!IOS)try{r.stop()}catch(e){}
     clearTimeout(pause);pause=setTimeout(()=>flush("no-speech"),2000);
   }
   function attempt(){try{drop();listen()}catch(e){fail(e.name||"start")}}
@@ -812,8 +835,12 @@ $("rec").onclick=()=>{
   $("live").textContent="";$("live").hidden=false;$("tip").hidden=true;
   $("rec").classList.add("on");string(knotTo,3);
   // если браузер завис и не прислал ни результата, ни ошибки
-  timer=setTimeout(()=>flush("timeout"),20000);
-  attempt();
+  const begin=()=>{if(done||r)return;clearTimeout(timer);$("reclabel").textContent="Starting the microphone…";timer=setTimeout(()=>flush("timeout"),20000);attempt()};
+  if(!IOS||!window.speechSynthesis)return begin();
+  $("reclabel").textContent="Listen first…";
+  speak(original(),begin);
+  // озвучка на iOS иногда не сообщает, что закончила
+  timer=setTimeout(begin,9000);
 };
 function challenge(){
   const name=$("name").value.trim()||"Friend", full=voice!==null;
