@@ -2,69 +2,162 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d5a52">
 <title>Испорченный телефон — прототип для Oki</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#12102a;color:#fff;font:16px/1.45 system-ui,sans-serif;padding:16px}
-main{width:100%;max-width:390px;background:#1e1a42;border-radius:28px;padding:24px;text-align:center;overflow-wrap:anywhere}
-small{color:#a9a4d6}
-h1{font-size:22px;margin:8px 0}
-#rival{background:#ffcf4a;color:#201800;border-radius:14px;padding:12px;font-weight:700;margin:12px 0}
-#phrase{font-size:28px;font-weight:700;margin:24px 0}
-span.ok{color:#5ee6a0}span.bad{color:#ff7a8a;text-decoration:underline}
-button,a.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;margin-top:10px;font:700 16px system-ui,sans-serif;background:#7c5cff;color:#fff;cursor:pointer;text-decoration:none}
-button.ghost,a.ghost{background:#322c66}
-button:disabled{opacity:.5}
-button.ok:disabled{background:#1f7a50;opacity:1}button.bad:disabled{background:#9c3345;opacity:1}
-#score{font-size:48px;font-weight:800;margin:8px 0}
-input{width:100%;border:0;border-radius:12px;padding:13px;margin-top:10px;font:inherit}
+:root{--bg:#0d5a52;--deep:#083f39;--cream:#fff3d9;--ink:#14302c;--soft:#5a6b62;--red:#d13b17;--redd:#8f270c;--butter:#ffc63f;--butterd:#c48a10;--mint:#c5e6d8;--edge:#e2d0a6;--good:#1f7d4f;--bad:#b3261e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-#board{text-align:left;padding-left:24px}#board li{padding:6px 0;border-bottom:1px solid #322c66}#board li.me{color:#ffcf4a;font-weight:700}
-#question{font-size:22px;font-weight:700;margin:24px 0}
-.heard{font-size:26px;line-height:1.25;font-weight:800;color:#ffcf4a;margin:8px 0 20px}
-#cards{display:flex;gap:8px;margin:16px 0}
-.card{flex:1;min-width:0;background:#2a2458;border-radius:14px;padding:12px;overflow-wrap:break-word}
-.card .heard{margin:6px 0 0}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(#ffffff0d 1.5px,transparent 2px) 0 0/18px 18px,radial-gradient(120% 70% at 50% 0,#17786c,var(--bg) 60%,var(--deep));color:var(--cream);font:500 17px/1.4 ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif}
+main{max-width:430px;min-height:100vh;min-height:100dvh;margin:auto;padding:max(12px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-wrap:break-word}
+h1,h2,p{margin:0}
+h1{font-size:clamp(38px,12vw,50px);line-height:.98;font-weight:900;letter-spacing:-.03em;text-align:center}
+h1 span{display:block;color:var(--butter);transform:rotate(-2.5deg)}
+h2{font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.ico{width:22px;height:22px;flex:none;fill:currentColor}
+/* верхняя панель */
+#bar{display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px}
+#title{font-weight:800;text-align:center;line-height:1.15}#title small{display:block;font-weight:500;color:var(--mint);font-size:13px}
+.round{width:46px;height:46px;border:0;border-radius:50%;background:var(--deep);color:var(--cream);display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .2s}
+.round:active{transform:scale(.88)}
+/* консервные банки на верёвке: ход игры и запись голоса */
+#line{display:block;width:100%;height:96px;margin:4px 0 10px;transition:height .45s cubic-bezier(.3,1.3,.5,1);flex:none}
+#line.big{height:152px}
+#line text{font-size:14px;font-weight:800;fill:var(--cream);text-anchor:middle}
+.eye{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+/* экраны */
+section{outline:0}
+section.in>*{animation:rise .42s cubic-bezier(.2,1.1,.4,1) both}
+section.in>:nth-child(2){animation-delay:.05s}section.in>:nth-child(3){animation-delay:.1s}section.in>:nth-child(4){animation-delay:.15s}section.in>:nth-child(n+5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.panel{background:var(--cream);color:var(--ink);border-radius:26px;padding:20px 18px;margin-bottom:14px;box-shadow:0 10px 30px #03241f55;text-align:center}
+.lead{text-align:center;color:var(--mint);margin:14px auto 20px;max-width:310px}
+/* кнопки: литой пластик, при нажатии проваливаются */
+.btn{--c:var(--cream);--e:var(--edge);--t:var(--ink);display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:12px 16px;margin:0 0 16px;border:0;border-radius:18px;background:var(--c);color:var(--t);box-shadow:0 5px 0 var(--e);font-family:inherit;font-weight:800;font-size:18px;line-height:1.2;text-decoration:none;cursor:pointer;transition:transform .09s,box-shadow .09s,background .25s,color .25s}
+.btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 0 0 var(--e)}
+.red{--c:var(--red);--e:var(--redd);--t:#fff}.butter{--c:var(--butter);--e:var(--butterd)}.dark{--c:#0a4a43;--e:#052d29;--t:var(--cream)}
+.big{min-height:68px;font-size:22px}
+.opt{--c:#fff;font-weight:700;font-size:17px;margin-bottom:12px}.opt:last-child{margin-bottom:4px}
+.opt.ok{--c:var(--good);--e:#0f5232;--t:#fff}.opt.bad{--c:var(--bad);--e:#74130e;--t:#fff;animation:shake .4s}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.row{display:flex;gap:12px}.row>*{flex:1;min-width:0;padding-inline:10px;font-size:16px}
+.link{display:block;background:none;border:0;color:inherit;font-family:inherit;font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:4px;padding:12px;margin:0 auto;cursor:pointer;text-align:center}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px}
+.panel :focus-visible{outline-color:var(--ink)}
+/* вопрос, запись, итог */
+.panel h2{margin-bottom:18px}
+.heard{font-size:25px;line-height:1.22;font-weight:800;color:var(--red);margin:6px 0 14px;overflow-wrap:anywhere}
+#phrase{font-size:29px;line-height:1.2;font-weight:800;margin-bottom:8px}
+#rec{width:124px;height:124px;border-radius:50%;margin:26px auto 22px;position:relative;box-shadow:0 8px 0 var(--redd)}
+#rec:active:not(:disabled){transform:translateY(8px);box-shadow:0 0 0 var(--redd)}
+#rec .ico{width:50px;height:50px}
+#rec:disabled{opacity:.4}
+#rec.on::before,#rec.on::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid var(--butter);animation:ring 1.5s ease-out infinite}
+#rec.on::after{animation-delay:.75s}
+@keyframes ring{to{transform:scale(1.55);opacity:0}}
+#reclabel{text-align:center;font-weight:800;margin-bottom:14px}
+#status{text-align:center;font-weight:600;min-height:1.4em;margin:4px 0 10px;overflow-wrap:anywhere}
+#verdict{font-size:24px;line-height:1.2;font-weight:900}
+#stars{display:flex;justify-content:center;gap:6px;margin:10px 0 0;color:var(--edge)}
+#stars .ico{width:44px;height:44px}#stars .ico:nth-child(2){width:56px;height:56px;margin-top:-8px}
+#stars .got{color:var(--butterd);animation:pop .5s cubic-bezier(.2,1.8,.4,1) both}
+#stars .got:nth-child(1){animation-delay:.3s}#stars .got:nth-child(2){animation-delay:.5s}#stars .got:nth-child(3){animation-delay:.7s}
+@keyframes pop{from{transform:scale(0) rotate(-60deg)}}
+#score{font-size:62px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
+#detail{font-size:15px;color:var(--soft)}
+#cards{display:flex;gap:10px;margin:8px 0 12px}
+.card{flex:1;min-width:0;background:#fff;border-radius:16px;padding:12px 10px}
+.card small{font-weight:700;color:var(--soft)}.card .heard{margin:4px 0 0}
 #cards.two .heard{font-size:17px}
-#verdict{font-size:20px;font-weight:700}
+span.ok{color:var(--good);font-weight:700}span.bad{color:var(--bad);font-weight:700;text-decoration:underline}
+input{width:100%;border:2px solid var(--edge);border-radius:16px;padding:14px;margin-bottom:14px;font-family:inherit;font-weight:700;font-size:17px;color:var(--ink);background:#fff;text-align:center}
+#invite{background:var(--butter)}
+/* уровни и рейтинг */
+.tier{font-weight:800;color:var(--mint);margin:6px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.lvl{flex-direction:column;gap:3px;min-height:76px;padding:8px 2px;margin:0;font-size:25px;font-weight:900}
+.lvl .st{display:flex;height:16px;color:var(--edge)}.lvl .st .ico{width:16px;height:16px}.lvl .st .got{color:var(--butterd)}
+.lvl.now{--c:var(--red);--e:var(--redd);--t:#fff}.lvl.now .st{color:#ffffff66}.lvl.now .st .got{color:var(--butter)}
+.lvl:disabled{--c:#0a4a43;--e:#052d29;--t:#8fbdb0;cursor:default}
+.stats{display:flex;gap:10px;margin-bottom:14px}.stats div{flex:1;background:var(--deep);border-radius:18px;padding:12px 4px;text-align:center;font-size:14px;color:var(--mint)}
+.stats b{display:block;font-size:26px;line-height:1.1;color:var(--cream)}
+ol{list-style:none;margin:10px 0 0;padding:0;text-align:left;counter-reset:n}
+ol li{counter-increment:n;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;font-weight:700}
+ol li::before{content:counter(n);width:28px;height:28px;flex:none;border-radius:50%;background:var(--edge);display:grid;place-items:center;font-size:15px}
+ol li span{flex:1;min-width:0;overflow-wrap:anywhere}ol li.me{background:#fff}ol li:first-child::before{background:var(--butter)}
+.note{font-size:14px;color:var(--mint);text-align:center;margin:0 0 14px}
+#foot{margin-top:auto;padding-top:10px;text-align:center;font-size:13px;color:var(--mint)}
+.bit{position:fixed;top:-20px;width:10px;height:16px;border-radius:3px;pointer-events:none;animation:fall 2.4s cubic-bezier(.3,.2,.7,1) both}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1.2 1.2 0 0 0 1.8 1l12-7.5a1.2 1.2 0 0 0 0-2l-12-7.5A1.2 1.2 0 0 0 7 4.5z"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 3h12v2h4v3a5 5 0 0 1-5 5 6 6 0 0 1-3.5 2.8V18H17v3H7v-3h3.5v-2.2A6 6 0 0 1 7 13a5 5 0 0 1-5-5V5h4zm0 4.5H4.5A3 3 0 0 0 6 10.5zm12 3a3 3 0 0 0 1.5-3H18z"/></symbol>
+<symbol id="i-on" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8a5.5 5.5 0 0 1 0 8M18.5 5a9.5 9.5 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-off" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 2.5 11.5H5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-8.5h2.5z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.2 4.9L18.2 21.5 12 18l-6.2 3.5 1.4-7.2L2 9.4l7-.9z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm3 0h6V8a3 3 0 0 0-6 0z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M2.5 11.2 21 3a.7.7 0 0 1 .9.9L14 21.5a.7.7 0 0 1-1.3-.1L10.5 14l-8-1.5a.7.7 0 0 1 0-1.3z"/></symbol>
+</svg>
 <main>
-<small>Прототип · оценка примерная</small>
-<h1>Испорченный телефон</h1>
-<div id="rival" hidden></div>
-<p id="round"></p>
-<section id="guess" hidden>
-<div>Телефон услышал:</div>
-<div id="guessheard" class="heard"></div>
-<b>Что это было на самом деле?</b>
-<div id="guessopts"></div>
-<button id="guessnext" hidden>Дальше</button>
+<header id="bar">
+<button id="homebtn" class="round" aria-label="На главную"><svg class="ico"><use href="#i-home"/></svg></button>
+<div id="title"></div>
+<button id="sound" class="round"><svg class="ico"><use href="#i-on"/></svg></button>
+</header>
+<svg id="line" viewBox="0 0 360 130" aria-hidden="true">
+<path id="string" fill="none" stroke="#fff3d9" stroke-width="3" stroke-linecap="round"/>
+<g fill="#d13b17"><path d="M22 34h54v56H22z"/><ellipse cx="76" cy="62" rx="10" ry="28" fill="#e9603c"/><ellipse cx="22" cy="62" rx="10" ry="28" fill="#5c1705"/><path d="M42 34q9 28 0 56M58 34q9 28 0 56" fill="none" stroke="#8f270c" stroke-width="3"/></g>
+<g fill="#ffc63f"><path d="M284 34h54v56h-54z"/><ellipse cx="338" cy="62" rx="10" ry="28" fill="#6b4a05"/><ellipse cx="284" cy="62" rx="10" ry="28" fill="#ffdd85"/><path d="M302 34q-9 28 0 56M318 34q-9 28 0 56" fill="none" stroke="#c48a10" stroke-width="3"/></g>
+<g fill="#14302c"><circle class="eye" cx="70" cy="54" r="4.5"/><circle class="eye" cx="82" cy="54" r="4.5"/><circle class="eye" cx="278" cy="54" r="4.5"/><circle class="eye" cx="290" cy="54" r="4.5"/></g>
+<circle id="knot" r="9" fill="#ffc63f" stroke="#fff3d9" stroke-width="3"/>
+<text id="lefty" x="49" y="114"></text><text id="righty" x="311" y="114"></text>
+</svg>
+<section id="home" tabindex="-1" hidden>
+<h1>Испорченный <span>телефон</span></h1>
+<p class="lead">Скажи скороговорку на английском. Телефон всё перепутает, а друг пусть угадывает.</p>
+<div id="invite" class="panel" hidden><h2 id="invitetext"></h2><button id="accept" class="btn red big"><svg class="ico"><use href="#i-play"/></svg>Принять вызов</button></div>
+<button id="play" class="btn red big"><svg class="ico"><use href="#i-play"/></svg><span id="playtext"></span></button>
+<div class="row"><button id="tolevels" class="btn"><svg class="ico"><use href="#i-grid"/></svg>Уровни</button><button id="torating" class="btn butter"><svg class="ico"><use href="#i-cup"/></svg>Рейтинг</button></div>
 </section>
-<section id="quiz" hidden><div id="question"></div><div id="options"></div></section>
-<section id="voice" hidden>
-<div id="phrase"></div>
-<button id="rec">🎙 Сказать фразу</button>
-<button id="skip" class="ghost" hidden>Пропустить голосовой раунд</button>
-<button id="next" class="ghost">Другая фраза</button>
+<section id="levels" tabindex="-1" hidden></section>
+<section id="rating" tabindex="-1" hidden>
+<div class="stats"><div><b id="sstars"></b>звёзды</div><div><b id="swins"></b>победы</div><div><b id="sloss"></b>поражения</div></div>
+<div class="panel"><h2>Ты и друзья</h2><ol id="total"></ol></div>
+<p class="note">Очки — сумма лучших баллов за уровни. Рейтинг хранится на этом телефоне: друзья попадают в него, когда ты открываешь их вызов.</p>
 </section>
-<section id="result" hidden>
-<p id="verdict"></p>
-<b id="cardstitle" hidden>Телефон услышал:</b>
-<div id="cards"></div>
-<p id="original"></p>
-<div id="score"></div>
-<p id="detail"></p>
-<div id="boardbox" hidden><b>Рейтинг компании</b><ol id="board"></ol></div>
-<input id="name" maxlength="20" placeholder="Твоё имя" aria-label="Твоё имя">
-<button id="share"></button>
-<button id="harder" class="ghost"></button>
-<button id="again" class="ghost">Сказать ещё раз</button>
-<a class="btn ghost" target="_blank" rel="noopener" href="https://apps.apple.com/us/app/oki-language-learning/id6748310130">Тренироваться в Oki</a>
+<section id="guess" tabindex="-1" hidden>
+<div class="panel"><b>Телефон услышал:</b><div id="guessheard" class="heard"></div><h2>Что это было на самом деле?</h2><div id="guessopts"></div></div>
+<button id="guessnext" class="btn butter" hidden>Дальше</button>
+</section>
+<section id="quiz" tabindex="-1" hidden><div class="panel"><h2 id="question"></h2><div id="options"></div></div></section>
+<section id="voice" tabindex="-1" hidden>
+<div class="panel"><div id="phrase"></div><button id="listen" class="link">Послушать, как звучит</button></div>
+<button id="rec" class="btn red" aria-labelledby="reclabel"><svg class="ico"><use href="#i-mic"/></svg></button>
+<p id="reclabel"></p>
+<button id="skip" class="btn dark" hidden>Пропустить голосовой раунд</button>
+</section>
+<section id="result" tabindex="-1" hidden>
+<div class="panel"><p id="verdict"></p><div id="stars"></div><div id="score"></div><p id="detail"></p></div>
+<div class="panel"><b>Телефон услышал:</b><div id="cards"></div><p id="original"></p></div>
+<div id="boardbox" class="panel" hidden><b>Рейтинг этой фразы</b><ol id="board"></ol></div>
+<input id="name" maxlength="20" placeholder="Твоё имя" aria-label="Твоё имя" autocomplete="off">
+<button id="share" class="btn red big"><svg class="ico"><use href="#i-send"/></svg><span id="sharetext"></span></button>
+<button id="harder" class="btn butter"></button>
+<div class="row"><button id="again" class="btn dark">Сказать ещё раз</button><button id="tolevels2" class="btn dark">Уровни</button></div>
+<a class="link" target="_blank" rel="noopener" href="https://apps.apple.com/us/app/oki-language-learning/id6748310130">Тренироваться в Oki</a>
 </section>
 <p id="status" aria-live="polite"></p>
+<div id="foot">Прототип · оценка примерная</div>
 </main>
 <script>
 // от простой к сложной: первая строка — оригинал, остальные — ложные варианты для угадывания
@@ -96,36 +189,107 @@ const QUIZ=[
 const HEARD_MAX=120;
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+const icon=(name,cls="")=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg"),u=document.createElementNS("http://www.w3.org/2000/svg","use");s.setAttribute("class","ico "+cls);u.setAttribute("href","#i-"+name);s.append(u);return s};
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const LAST=PHRASES.length-1;
 
 // всё, что пришло в ссылке, проверяем: p — фраза, s — балл, v — был ли голос, h — услышанное, n — имя, r — рейтинг
 const q=new URLSearchParams(location.hash.slice(1));
 const int=(key,max)=>{const v=q.get(key)||"";return /^\d{1,3}$/.test(v)&&Number(v)<=max?Number(v):null};
-const rivalScore=int("s",100), rivalPhrase=int("p",PHRASES.length-1);
+const rivalScore=int("s",100), rivalPhrase=int("p",LAST);
 const hasRival=rivalScore!==null&&rivalPhrase!==null;
 const rivalFull=q.get("v")!=="0";
 const rivalName=(q.get("n")||"").trim().slice(0,20)||"Друг";
 const rivalHeard=hasRival&&rivalFull?(q.get("h")||"").trim().slice(0,HEARD_MAX):"";
 
-let idx=hasRival?rivalPhrase:0;
-let duel=hasRival; // false, когда игрок ушёл с фразы соперника на другую
-let score=0, right=false, voice=null, heard="", guessed=null; // voice=null: голосовой раунд пропущен
+// прогресс на этом телефоне: levels[i]=[балл,1 полный/0 без голоса], friends=[{name,levels}], duels[ссылка]=1|0|-1
+const KEY="broken-phone-v1", okScore=x=>Number.isInteger(x)&&x>=0&&x<=100;
+const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+const store={name:"",sound:true,levels:{},friends:[],duels:{}};
+try{
+  const s=JSON.parse(localStorage.getItem(KEY))||{};
+  if(typeof s.name==="string")store.name=s.name.slice(0,20);
+  store.sound=s.sound!==false;
+  for(let i=0;i<=LAST;i++){const x=s.levels&&s.levels[i];if(Array.isArray(x)&&okScore(x[0]))store.levels[i]=[x[0],x[1]?1:0]}
+  if(Array.isArray(s.friends))store.friends=s.friends.filter(f=>f&&typeof f.name==="string"&&f.levels).slice(-30);
+  for(const [k,v] of Object.entries(s.duels||{}).slice(-50))if([1,0,-1].includes(v))store.duels[k]=v;
+}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const starsFor=x=>!x||!x[1]?0:x[0]>=95?3:x[0]>=75?2:x[0]>=50?1:0;
+const isOpen=i=>i===0||!!store.levels[i-1]||!!store.levels[i];
+const nextLevel=()=>{for(let i=0;i<=LAST;i++)if(!store.levels[i])return i;return 0};
 
-// запись рейтинга: [имя, балл, 1 — полный балл / 0 — без голоса]
+let idx=0, duel=false; // duel: играем фразу соперника из ссылки
+let score=0, right=false, voice=null, heard="", guessed=null; // voice=null: голосовой раунд пропущен
+let visit=0; // номер показа экрана: отложенные действия старого экрана не срабатывают
+const later=(ms,f)=>{const v=visit;setTimeout(()=>{if(v===visit)f()},ms)};
+
+// звуки синтезируем сами, без файлов
+let audio;
+function tone(freqs,step=.09,type="triangle",vol=.16){
+  if(!store.sound)return;
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state!=="running")audio.resume();
+    freqs.forEach((f,i)=>{
+      const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+.01+i*step;
+      o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+step+.16);
+      o.connect(g).connect(audio.destination);o.start(t);o.stop(t+step+.2);
+    });
+  }catch(e){}
+}
+const SOUND={tap:()=>tone([420],.03,"sine",.12),good:()=>tone([523,784]),bad:()=>tone([220,165],.12,"square",.05),win:()=>tone([523,659,784,1047,1319],.11),lose:()=>tone([392,330,262],.16),done:()=>tone([523,659,784])};
+const buzz=p=>{if(store.sound&&navigator.vibrate)navigator.vibrate(p)};
+// у ответов и микрофона свои звуки
+addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.matches(".opt,#rec,#sound,#listen"))SOUND.tap()});
+function drawSound(){$("sound").replaceChildren(icon(store.sound?"on":"off"));$("sound").setAttribute("aria-label",store.sound?"Выключить звук":"Включить звук")}
+$("sound").onclick=()=>{store.sound=!store.sound;save();drawSound();SOUND.good()};
+
+// верёвка между банками: узелок показывает ход игры, волна — запись голоса
+let amp=0,ampTo=0,knot=.5,knotTo=.5,frame=0,last=0;
+function drawLine(t){
+  // шаг зависит от времени, поэтому скорость одинаковая на 60 и 120 Гц
+  const k0=1-Math.exp(-Math.min(100,Math.max(0,t-last))/180);last=t;
+  amp+=(ampTo-amp)*k0;knot+=(knotTo-knot)*k0;
+  if(calm){amp=0;knot=knotTo}
+  const y=u=>62+26*Math.sin(Math.PI*u)+amp*Math.sin(u*19-t/45)*Math.sin(Math.PI*u);
+  let d="";for(let i=0;i<=40;i++)d+=(i?"L":"M")+(80+200*i/40)+" "+y(i/40).toFixed(1);
+  $("string").setAttribute("d",d);
+  const k=.06+knot*.88;$("knot").setAttribute("cx",80+200*k);$("knot").setAttribute("cy",y(k));
+  frame=!calm&&(ampTo||amp>.2||Math.abs(knotTo-knot)>.002)?requestAnimationFrame(drawLine):0;
+}
+function string(to,wave,pluck){knotTo=to;ampTo=wave;if(pluck)amp=pluck;if(!frame){last=performance.now();drawLine(last)}}
+function confetti(){
+  if(calm)return;
+  for(let i=0;i<40;i++){
+    const b=el("i","","bit");b.style.cssText="left:"+Math.random()*100+"%;background:"+["#ffc63f","#d13b17","#fff3d9","#7fd1b9"][i%4]+";animation-delay:"+Math.random()*.5+"s;--x:"+(Math.random()*120-60)+"px;--r:"+Math.random()*900+"deg";
+    document.body.append(b);setTimeout(()=>b.remove(),3200);
+  }
+}
+
+// запись рейтинга в ссылке: [имя, балл, 1 — полный балл / 0 — без голоса]
 function readBoard(){
   let list=[];
   try{const raw=JSON.parse(q.get("r"));if(Array.isArray(raw))list=raw}catch(e){}
-  list=list.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].trim()&&Number.isInteger(x[1])&&x[1]>=0&&x[1]<=100)
+  list=list.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].trim()&&okScore(x[1]))
     .slice(0,10).map(x=>({name:x[0].trim().slice(0,20),score:x[1],full:x[2]!==0,me:false}));
   return list.length?list:[{name:rivalName,score:rivalScore,full:rivalFull,me:false}];
 }
 const friends=hasRival?readBoard():[];
+// запоминаем друзей из вызова для общего рейтинга на этом телефоне
+friends.filter(x=>x.full&&!same(x.name,store.name)).forEach(x=>{
+  let f=store.friends.find(y=>same(y.name,x.name));
+  if(!f)store.friends.push(f={name:x.name,levels:{}});
+  f.levels[rivalPhrase]=Math.max(okScore(f.levels[rivalPhrase])?f.levels[rivalPhrase]:0,x.score);
+});
+if(hasRival)save();
 // сначала полные баллы, неполные всегда ниже и с ними не сравниваются
 const byRank=(a,b)=>b.full-a.full||b.score-a.score;
 // один человек (по имени) остаётся в таблице один раз, с лучшим результатом
 function board(mine){
   const me={name:mine,score,full:voice!==null,me:true};
   const rows=duel?friends.map(x=>({...x})):[];
-  const at=rows.findIndex(x=>x.name.toLowerCase()===mine.toLowerCase());
+  const at=rows.findIndex(x=>same(x.name,mine));
   if(at<0)rows.push(me);
   else rows[at]={...[rows[at],me].sort(byRank)[0],me:true};
   rows.sort(byRank);
@@ -134,60 +298,116 @@ function board(mine){
   if(!top.some(x=>x.me))top[9]=rows.find(x=>x.me);
   return top;
 }
+const line=(name,value,me)=>{const e=el("li","",me?"me":"");e.append(el("span",name),el("b",value));return e};
 function drawBoard(){
   const rows=board($("name").value.trim()||"Ты");
   $("boardbox").hidden=rows.length<2;
-  $("board").replaceChildren(...rows.map(x=>el("li",x.name+" — "+x.score+"%"+(x.full?"":" (без голоса)"),x.me?"me":"")));
+  $("board").replaceChildren(...rows.map(x=>line(x.name,x.score+"%"+(x.full?"":" без голоса"),x.me)));
 }
 
 const words=s=>s.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);
 const original=()=>PHRASES[idx][0];
 const needGuess=()=>duel&&rivalHeard!=="";
+const short=s=>s.length>10?s.slice(0,9)+"…":s;
 
-function screen(id,round){
-  ["guess","quiz","voice","result"].forEach(x=>$(x).hidden=x!==id);
-  const total=needGuess()?3:2;
-  $("round").textContent=round?"Раунд "+(total-2+round)+" из "+total:id==="guess"?"Раунд 1 из 3":"Итог";
+const SCREENS=["home","levels","rating","guess","quiz","voice","result"];
+let cancelRec=()=>{};
+function screen(id,title,sub,progress){
+  cancelRec();visit++;
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  SCREENS.forEach(x=>{$(x).hidden=x!==id;$(x).classList.toggle("in",x===id)});
+  $("title").replaceChildren(title,...(sub?[el("small",sub)]:[]));
+  $("homebtn").style.visibility=id==="home"?"hidden":"";
+  $("line").classList.toggle("big",id==="home");
+  $("lefty").textContent=duel?short(rivalName):"Ты";$("righty").textContent=duel?"Ты":"Друг";
   $("status").textContent="";
+  string(progress,0,9);
+  scrollTo(0,0);$(id).focus({preventScroll:true});
 }
-function start(){
+function round(id,n){ // n: номер с конца, 2 — вопрос, 1 — голос
+  const total=needGuess()?3:2;
+  screen(id,"Уровень "+(idx+1),"Раунд "+(total-n+1)+" из "+total,(total-n)/total);
+}
+function home(){
+  duel=false;screen("home","","",.5);
+  $("invite").hidden=!hasRival;
+  $("invitetext").textContent=rivalName+" вызывает тебя! "+(rivalFull?"Побей "+rivalScore+"%":"Голосовой раунд у соперника пропущен");
+  const n=nextLevel();
+  $("playtext").textContent=hasRival?"Играть одному":store.levels[0]?"Уровень "+(n+1):"Старт";
+  $("play").className="btn big "+(hasRival?"dark":"red");
+}
+function levels(){
+  duel=false;screen("levels","Уровни",Object.keys(store.levels).length+" из "+PHRASES.length+" пройдено",.5);
+  const now=nextLevel();
+  $("levels").replaceChildren(...[["Лёгкие",0,3],["Средние",3,7],["Сложные",7,10]].flatMap(([name,from,to])=>{
+    const g=el("div","","grid");
+    for(let i=from;i<to;i++){
+      const b=el("button",i+1,"btn lvl"+(i===now?" now":"")), st=el("span","","st"), n=starsFor(store.levels[i]);
+      b.disabled=!isOpen(i);
+      if(b.disabled)st.append(icon("lock"));else for(let k=0;k<3;k++)st.append(icon("star",k<n?"got":""));
+      b.setAttribute("aria-label","Уровень "+(i+1)+(b.disabled?", закрыт":", звёзд: "+n));
+      b.append(st);b.onclick=()=>start(i);g.append(b);
+    }
+    return [el("p",name,"tier"),g];
+  }),el("p","Пройди уровень, чтобы открыть следующий.","note"));
+}
+function rating(){
+  duel=false;screen("rating","Рейтинг","",.5);
+  const sum=o=>Object.values(o).reduce((a,x)=>a+(okScore(x)?x:0),0), all=Object.values(store.levels), duels=Object.values(store.duels);
+  $("sstars").textContent=all.reduce((a,x)=>a+starsFor(x),0)+"/"+PHRASES.length*3;
+  $("swins").textContent=duels.filter(x=>x>0).length;$("sloss").textContent=duels.filter(x=>x<0).length;
+  const me=store.name||"Ты";
+  const rows=[{name:me,n:sum(all.map(x=>x[1]?x[0]:0)),me:true},...store.friends.filter(f=>!same(f.name,me)).map(f=>({name:f.name.slice(0,20),n:sum(f.levels)}))].sort((a,b)=>b.n-a.n).slice(0,20);
+  $("total").replaceChildren(...rows.map(x=>line(x.name,x.n,x.me)));
+}
+function start(i,withRival){
+  idx=i;duel=!!withRival;
   score=0;right=false;voice=null;heard="";guessed=null;
-  $("rival").hidden=!duel;
   needGuess()?guess():ask();
 }
-function guess(){
-  screen("guess");
-  $("guessheard").textContent="«"+rivalHeard+"»";
-  $("guessnext").hidden=true;
-  // правильный ответ на разных местах
-  const buttons=[0,1,2,3].map(i=>(i+idx*3+1)%4).map(i=>{
-    const e=el("button",PHRASES[idx][i],"ghost");
+// варианты ответа: подсвечиваем верный и выбранный, правильный (0) стоит на разных местах
+function choices(box,texts,shift,done){
+  const n=texts.length, buttons=texts.map((_,k)=>(k+shift)%n).map(i=>{
+    const e=el("button",texts[i],"btn opt");
     e.onclick=()=>{
-      guessed=i===0;
-      buttons.forEach(b=>{b.disabled=true;if(b.textContent===original())b.classList.add("ok")});
-      if(!guessed)e.classList.add("bad");
-      $("status").textContent=guessed?"Угадано!":"Не угадано. Правильный вариант отмечен зелёным.";
-      $("guessnext").hidden=false;
+      buttons.forEach(b=>{b.disabled=true;if(b.textContent===texts[0])b.classList.add("ok")});
+      if(i)e.classList.add("bad");
+      i?SOUND.bad():SOUND.good();buzz(i?[40,40,40]:30);
+      done(i===0);
     };
     return e;
   });
-  $("guessopts").replaceChildren(...buttons);
+  $(box).replaceChildren(...buttons);
+}
+function guess(){
+  round("guess",3);
+  $("guessheard").textContent="«"+rivalHeard+"»";
+  $("guessnext").hidden=true;
+  choices("guessopts",PHRASES[idx],idx*3+1,ok=>{
+    guessed=ok;$("guessnext").hidden=false;
+    $("status").textContent=ok?"Угадано!":"Не угадано. Правильный вариант отмечен зелёным.";
+    $("guessnext").focus();
+  });
 }
 $("guessnext").onclick=ask;
 function ask(){
-  screen("quiz",1);
+  round("quiz",2);
   const [text,opts]=QUIZ[idx];
   $("question").textContent=text;
-  $("options").replaceChildren(...[0,1,2].map(i=>(i+idx+1)%3).map(i=>{
-    const e=el("button",opts[i],"ghost");e.onclick=()=>{right=i===0;say()};return e}));
+  choices("options",opts,idx+1,ok=>{right=ok;later(ok?700:1400,say)});
 }
 function say(){
-  screen("voice",2);
+  round("voice",1);
   $("phrase").textContent=original();
-  $("next").hidden=duel;
+  $("listen").hidden=!window.speechSynthesis;
   $("rec").disabled=!SR;$("skip").hidden=!!SR;
+  $("reclabel").textContent=SR?"Нажми и говори":"";
   if(!SR)$("status").textContent="Этот браузер не распознаёт речь. Открой в Chrome или Safari либо пропусти раунд.";
 }
+$("listen").onclick=()=>{
+  cancelRec();speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(original());u.lang="en-US";u.rate=.85;speechSynthesis.speak(u);
+};
 // какие слова фразы распознаны, по порядку (наибольшая общая подпоследовательность)
 function matched(target,said){
   const t=Array.from({length:target.length+1},()=>Array(said.length+1).fill(0));
@@ -214,58 +434,84 @@ function finish(){
   const full=voice!==null;
   // вопрос и голос дают по половине балла, угадывание в балл не входит: у игрока А его не было
   score=Math.round(((right?100:0)+(voice||0))/2);
-  const perfect=full&&isPerfect(heard);
-  screen("result");
-  const card=(title,text)=>{const e=el("div","","card");e.append(el("small",title),el("div",text,"heard"));return e};
-  const cards=[card(duel?"Ты":"Телефон услышал:",full?"«"+heard+"»":"голос пропущен")];
-  if(duel)cards.unshift(card(rivalName,rivalHeard?"«"+rivalHeard+"»":rivalFull?"нет данных":"голос пропущен"));
-  $("cardstitle").hidden=!duel;
-  $("cards").replaceChildren(...cards);$("cards").className=duel?"two":"";
+  const perfect=full&&isPerfect(heard), compare=duel&&full&&rivalFull, diff=compare?Math.sign(score-rivalScore):0;
+  const old=store.levels[idx];
+  if(!old||full>old[1]||(+full===old[1]&&score>old[0]))store.levels[idx]=[score,full?1:0];
+  // один вызов — один исход, лучший из попыток
+  if(compare){const key=[rivalPhrase,rivalScore,rivalName,rivalHeard].join("|");store.duels[key]=Math.max(diff,store.duels[key]??-1)}
+  save();
+  screen("result","Уровень "+(idx+1),"Итог",1);
 
+  const card=(title,text)=>{const e=el("div","","card");if(title)e.append(el("small",title));e.append(el("div",text,"heard"));return e};
+  const cards=[card(duel?"Ты":"",full?"«"+heard+"»":"голос пропущен")];
+  if(duel)cards.unshift(card(rivalName,rivalHeard?"«"+rivalHeard+"»":rivalFull?"нет данных":"голос пропущен"));
+  $("cards").replaceChildren(...cards);$("cards").className=duel?"two":"";
   const hit=!full?[]:perfect?words(original()).map(()=>true):matched(words(original()),words(heard));
   $("original").replaceChildren("Оригинал: ",...original().split(" ").flatMap((w,i)=>[el("span",w,!full?"":hit[i]?"ok":"bad")," "]));
 
-  let verdict=perfect?"Телефон понял тебя идеально":full?"":"Голосовой раунд пропущен";
-  if(duel)verdict=!full||!rivalFull?"Голосовой раунд пропущен, поэтому победителя нет: неполный балл с полным не сравниваем.":
-    (score>rivalScore?"🏆 Победа! "+score+" против "+rivalScore:score<rivalScore?"Победа за соперником ("+rivalName+"): "+rivalScore+" против "+score:"Ничья: "+score+" на "+rivalScore)
+  const solo=perfect?"Телефон понял тебя идеально":!full?"Голосовой раунд пропущен":"Телефон всё перепутал!";
+  $("verdict").textContent=!duel?solo:!compare?"Победителя нет: без голосового раунда баллы не сравниваем":
+    (diff>0?"🏆 Победа! "+score+" против "+rivalScore:diff<0?rivalName+" впереди: "+rivalScore+" против "+score:"Ничья: "+score+" на "+rivalScore)
     +(perfect?". Телефон понял тебя идеально":"");
-  $("verdict").textContent=verdict;
-  $("score").textContent=score+"%";
+  const n=starsFor([score,full]);
+  $("stars").replaceChildren(...[0,1,2].map(k=>icon("star",k<n?"got":"")));$("stars").hidden=!full;
+  count(score);
   $("detail").textContent=(guessed===null?"":"Угадывание: "+(guessed?"верно":"мимо")+" (в балл не входит) · ")
     +"Вопрос: "+(right?"верно":"неверно")+" · Голос: "+(full?voice+"%":"пропущен, балл неполный");
-  $("share").textContent=full?"Отправь другу, пусть угадает":"⚔️ Вызвать друга";
-  const last=idx===PHRASES.length-1;
-  $("harder").textContent=last?"Начать с первой фразы":perfect?"Фраза сложнее →":"Другая фраза";
-  if(perfect&&last)$("status").textContent="Это была самая сложная фраза.";
+  $("sharetext").textContent=full?"Отправь другу, пусть угадает":"Вызвать друга";
+  $("harder").textContent=idx===LAST?"Начать с первого уровня":duel?"Реванш: новая фраза":perfect?"Фраза сложнее":"Следующий уровень";
+  if(perfect&&idx===LAST)$("status").textContent="Это была самая сложная фраза.";
   $("again").hidden=!full;
+  $("name").value=$("name").value||store.name;
   drawBoard();
+  if(diff>0||(!duel&&perfect)){SOUND.win();confetti();buzz([40,60,120])}
+  else diff<0?SOUND.lose():SOUND.done();
 }
-$("name").oninput=drawBoard;
+function count(to){
+  const set=x=>$("score").textContent=x+"%", from=performance.now(), v=visit;
+  if(calm)return set(to);
+  const step=t=>{if(v!==visit)return;const k=Math.min(1,Math.max(0,(t-from)/800));set(Math.round(to*(1-(1-k)**3)));if(k<1)requestAnimationFrame(step)};
+  set(0);requestAnimationFrame(step);later(900,()=>set(to));
+}
+$("name").oninput=()=>{store.name=$("name").value.trim();save();drawBoard()};
 // voice и heard не сбрасываем: неудачная повторная попытка не стирает прошлый результат
 $("skip").onclick=finish;
 $("again").onclick=say;
-$("next").onclick=$("harder").onclick=()=>{idx=(idx+1)%PHRASES.length;duel=false;start()};
+$("harder").onclick=()=>start((idx+1)%PHRASES.length);
+$("play").onclick=()=>start(nextLevel());
+$("accept").onclick=()=>start(rivalPhrase,true);
+$("homebtn").onclick=home;
+$("tolevels").onclick=$("tolevels2").onclick=levels;
+$("torating").onclick=rating;
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const ERRORS={"not-allowed":"Нет доступа к микрофону. Разреши его в настройках браузера или пропусти раунд.",
   "service-not-allowed":"Распознавание речи здесь запрещено. Открой ссылку в Safari или Chrome либо пропусти раунд.",
   "no-speech":"Ничего не слышно. Попробуй ещё раз."};
+let stopRec=null; // не null, пока идёт запись
 $("rec").onclick=()=>{
+  if(stopRec)return stopRec();
   let done=false, timer=0, r;
+  const idle=()=>{done=true;clearTimeout(timer);stopRec=null;cancelRec=()=>{};$("rec").classList.remove("on");$("reclabel").textContent="Нажми и говори";string(knotTo,0)};
   // любой исход записи обрабатываем один раз; после неудачи раунд можно пропустить
   const end=(message,result)=>{
     if(done)return;
-    done=true;clearTimeout(timer);
-    $("rec").disabled=$("next").disabled=false;
+    idle();
     if(result)return grade(result.transcript,result.confidence);
-    $("status").textContent=message;$("skip").hidden=false;
+    SOUND.bad();$("status").textContent=message;$("skip").hidden=false;
   };
-  $("rec").disabled=$("next").disabled=true;$("skip").hidden=true;$("status").textContent="Слушаю…";
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  // звук игры не должен мешать микрофону
+  if(audio&&audio.state==="running")audio.suspend();
+  $("skip").hidden=true;$("status").textContent="";$("reclabel").textContent="Слушаю… Нажми, когда закончишь";
+  $("rec").classList.add("on");string(knotTo,13);buzz(30);
   try{
     r=new SR();r.lang="en-US";r.interimResults=false;
     r.onresult=e=>{const a=e.results[0][0];a.transcript.trim()?end("",a):end(ERRORS["no-speech"])};
     r.onerror=e=>end(ERRORS[e.error]||"Не получилось распознать ("+e.error+"). Попробуй ещё раз.");
     r.onend=()=>end(ERRORS["no-speech"]);
+    stopRec=()=>{try{r.stop()}catch(e){}};
+    cancelRec=()=>{idle();try{r.abort()}catch(e){}};
     r.start();
     // если браузер завис и не прислал ни результата, ни ошибки
     timer=setTimeout(()=>{end("Телефон не ответил. Попробуй ещё раз.");try{r.abort()}catch(e){}},20000);
@@ -282,8 +528,7 @@ $("share").onclick=async()=>{
     else{await navigator.clipboard.writeText(text+" "+url);$("status").textContent="Ссылка скопирована."}
   }catch(e){if(e.name!=="AbortError")$("status").textContent=url}
 };
-if(hasRival)$("rival").textContent=rivalName+" вызывает тебя. "+(rivalFull?"Побей "+rivalScore+"%":"Голосовой раунд у соперника пропущен");
-start();
+drawSound();home();
 
 addEventListener("hashchange",()=>location.reload());
 </script>
